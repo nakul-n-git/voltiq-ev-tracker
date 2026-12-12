@@ -1,0 +1,4183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070d19" id="metaThemeColor">
+<title>VoltIQ · EV Tracker</title>
+  <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f1f5f9;
+  --bg-subtle: #e8eef6;
+  --card: #ffffff;
+  --card-elevated: #ffffff;
+  --ink: #0f172a;
+  --ink-secondary: #334155;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --line-subtle: #f1f5f9;
+
+  --cockpit-bg: linear-gradient(150deg, #060b16 0%, #0d192e 55%, #11223d 100%);
+  --cockpit-border: rgba(56, 189, 248, 0.16);
+
+  --accent: #0284c7;
+  --accent-hover: #0369a1;
+  --accent-soft: #e0f2fe;
+  --accent-glow: rgba(2, 132, 199, 0.28);
+
+  --ev-cyan: #06b6d4;
+  --green: #059669;
+  --green-soft: #ecfdf5;
+  --amber: #d97706;
+  --amber-soft: #fffbeb;
+  --red: #dc2626;
+  --red-soft: #fef2f2;
+  --indigo: #4f46e5;
+
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --input-bg: #ffffff;
+  --input-border: #cbd5e1;
+
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 6px 20px -4px rgba(15, 23, 42, 0.07), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 16px 36px -6px rgba(15, 23, 42, 0.18);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body.theme-dark {
+  --bg: #070d19;
+  --bg-subtle: #111c30;
+  --card: #0e1628;
+  --card-elevated: #131e36;
+  --ink: #f1f5f9;
+  --ink-secondary: #cbd5e1;
+  --muted: #8b9bb4;
+  --line: #1e2d4a;
+  --line-subtle: #16223a;
+
+  --cockpit-bg: linear-gradient(150deg, #040811 0%, #0a1426 55%, #0f1f3a 100%);
+  --cockpit-border: rgba(56, 189, 248, 0.22);
+
+  --accent: #38bdf8;
+  --accent-hover: #0ea5e9;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-glow: rgba(56, 189, 248, 0.26);
+
+  --green: #34d399;
+  --green-soft: rgba(52, 211, 153, 0.14);
+  --amber: #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.14);
+  --red: #f87171;
+  --red-soft: rgba(248, 113, 113, 0.14);
+
+  --nav-bg: rgba(11, 19, 36, 0.92);
+  --input-bg: #0b1222;
+  --input-border: #263859;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 24px -4px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 20px 44px -8px rgba(0, 0, 0, 0.55);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+.app {
+  max-width: 980px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding-bottom: 112px;
+}
+
+/* Cockpit Header */
+.top {
+  background: var(--cockpit-bg);
+  color: #ffffff;
+  padding: 20px 18px 22px;
+  border-radius: 0 0 28px 28px;
+  border-bottom: 1px solid var(--cockpit-border);
+  box-shadow: 0 14px 36px -12px rgba(4, 9, 20, 0.62);
+  position: relative;
+  overflow: hidden;
+}
+
+.top::before {
+  content: '';
+  position: absolute;
+  top: -45%;
+  right: -12%;
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, transparent 68%);
+  pointer-events: none;
+}
+
+.top::after {
+  content: '';
+  position: absolute;
+  bottom: -55%;
+  left: -10%;
+  width: 280px;
+  height: 280px;
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.14) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.brand-badge {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.24) 0%, rgba(52, 211, 153, 0.22) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  color: #38bdf8;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.brand-meta {
+  min-width: 0;
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14.5px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.brand-studio {
+  color: #38bdf8;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  font-size: 12px;
+}
+
+.sub {
+  color: #94a3b8;
+  font-size: 11.5px;
+  line-height: 1.3;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.theme-btn {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #e2e8f0;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.theme-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #ffffff;
+}
+
+.car {
+  margin-top: 15px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.car-identity {
+  min-width: 0;
+}
+
+.car strong {
+  font-family: var(--font-display);
+  font-size: 17.5px;
+  font-weight: 700;
+  letter-spacing: -0.25px;
+  line-height: 1.25;
+  color: #ffffff;
+  display: block;
+}
+
+.car small {
+  display: block;
+  color: #cbd5e1;
+  font-size: 12px;
+  line-height: 1.35;
+  margin-top: 2px;
+}
+
+.pill {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 5px 11px;
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.25px;
+  white-space: nowrap;
+}
+
+.pill.reg {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.18) 0%, rgba(15, 23, 42, 0.72) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #f8fafc;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(2, 132, 199, 0.2);
+}
+
+/* Live Telemetry Strip inside Cockpit Header */
+.telemetry-strip {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.tele-chip {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 14px;
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.tele-chip .t-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.55px;
+  color: #94a3b8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tele-chip .t-val {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tele-chip .t-val.cyan { color: #38bdf8; }
+.tele-chip .t-val.emerald { color: #34d399; }
+
+.soc-mini-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  margin-top: 5px;
+}
+
+.soc-mini-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #06b6d4 0%, #10b981 100%);
+}
+
+/* Main Content */
+.content {
+  padding: 18px 16px;
+}
+
+.sectionhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 2px 0 14px;
+  flex-wrap: wrap;
+}
+
+.sectionhead h2 {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+  letter-spacing: -0.2px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Segmented Sub-Menu Pills (for Grouped Tabs) */
+.subnav-wrap {
+  margin-bottom: 16px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.subnav {
+  display: inline-flex;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 4px;
+  gap: 4px;
+  min-width: 100%;
+}
+
+.subnav button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.subnav button:hover {
+  color: var(--ink);
+}
+
+.subnav button.active {
+  background: var(--card);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.subnav .badge-dot {
+  background: var(--amber);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+/* Bento KPI Grid & Panels */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.grid.cols-3 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.stat, .panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.stat:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.stat .label {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.55px;
+}
+
+.stat .value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  margin-top: 7px;
+  letter-spacing: -0.45px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat .hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 5px;
+  line-height: 1.35;
+}
+
+.green { color: var(--green); }
+.blue { color: var(--accent); }
+.amber { color: var(--amber); }
+.red { color: var(--red); }
+.wide { grid-column: 1 / -1; }
+
+.panel {
+  margin-top: 14px;
+  padding: 18px;
+}
+
+.panel .sectionhead {
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.panel .sectionhead h2 {
+  font-size: 15px;
+}
+
+/* Collapsible Info Disclosure */
+details.info-note {
+  margin-top: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 9px 12px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+details.info-note summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--muted);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+details.info-note summary::-webkit-details-marker {
+  display: none;
+}
+
+details.info-note[open] summary {
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+/* Progress Bar */
+.bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #06b6d4 0%, #10b981 100%);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+/* Bottom Navigation (4 Clean Tabs) */
+.tabs {
+  position: fixed;
+  z-index: 20;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--nav-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: center;
+  padding: 8px max(10px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom));
+  gap: 6px;
+  box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.06);
+}
+
+.tabs button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  flex: 1;
+  max-width: 138px;
+  padding: 7px 6px;
+  border-radius: 14px;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  position: relative;
+}
+
+.tabs button svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+  transition: transform 0.2s ease;
+}
+
+.tabs button.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.tabs button.active svg {
+  transform: translateY(-1px);
+  stroke-width: 2.3;
+}
+
+.tab-alert-dot {
+  position: absolute;
+  top: 6px;
+  right: 24%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+/* Floating Context-Aware Action Button */
+.fab {
+  position: fixed;
+  z-index: 15;
+  right: max(18px, calc((100vw - 980px) / 2 + 18px));
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  background: linear-gradient(135deg, #0284c7 0%, #059669 100%);
+  color: #ffffff;
+  border: 0;
+  border-radius: 999px;
+  padding: 13px 20px;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+  box-shadow: 0 8px 24px var(--accent-glow);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.fab:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+/* Lists & Items */
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.item:first-child { padding-top: 2px; }
+.item:last-child { border-bottom: 0; padding-bottom: 2px; }
+
+.item strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.item small {
+  color: var(--muted);
+  display: block;
+  font-size: 12px;
+  margin-top: 3px;
+  line-height: 1.4;
+}
+
+.amount {
+  text-align: right;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--ink);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2.5px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 600;
+  margin-top: 5px;
+  vertical-align: middle;
+}
+
+.tag.green {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.tag.warn {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.empty {
+  text-align: center;
+  padding: 26px 16px;
+  color: var(--muted);
+  font-size: 13px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+}
+
+/* Buttons & Actions */
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn {
+  border: 0;
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+body.theme-dark .btn:not(.secondary):not(.danger) {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.btn:hover {
+  background: var(--accent-hover);
+}
+
+.btn.secondary {
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  border: 1px solid var(--line);
+}
+
+.btn.secondary:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.btn.secondary.active-toggle {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.btn.danger {
+  background: var(--red-soft);
+  color: var(--red);
+  border: 1px solid rgba(220, 38, 38, 0.25);
+}
+
+.btn.small {
+  padding: 6px 11px;
+  font-size: 11.5px;
+  border-radius: var(--radius-sm);
+}
+
+/* Pagination & List Footer Controls */
+.list-controls {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.list-count {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.modal-filter-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.modal-filter-bar input, .modal-filter-bar select {
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-md);
+  padding: 8px 11px;
+  font-size: 13px;
+  background: var(--input-bg);
+  color: var(--ink);
+}
+
+.modal-filter-bar input {
+  flex: 1;
+  min-width: 160px;
+}
+
+/* Forms & Modals */
+.formgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field.full {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.field input, .field select, .field textarea {
+  width: 100%;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  background: var(--input-bg);
+  color: var(--ink);
+  font-size: 13.5px;
+  min-width: 0;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.field textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 11, 22, 0.72);
+  backdrop-filter: blur(5px);
+  z-index: 30;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.modal.show {
+  display: flex;
+  animation: fadeIn 0.18s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0.9; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.sheet {
+  background: var(--card);
+  width: 100%;
+  max-width: 720px;
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 24px 24px 0 0;
+  border-top: 1px solid var(--line);
+  padding: 22px 20px calc(24px + env(safe-area-inset-bottom));
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sheethead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: -22px;
+  background: var(--card);
+  z-index: 2;
+  padding-top: 4px;
+}
+
+.sheethead h3 {
+  font-family: var(--font-display);
+  margin: 0;
+  font-size: 17.5px;
+  font-weight: 700;
+}
+
+.close {
+  border: 0;
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Notices & Alerts */
+.notice {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  background: var(--bg-subtle);
+  border-left: 3px solid var(--muted);
+  border-radius: var(--radius-md);
+  padding: 11px 14px;
+  margin: 12px 0 4px;
+}
+
+.notice.live-preview {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+  color: var(--ink);
+}
+
+.alert-box {
+  background: var(--amber-soft);
+  border: 1px solid rgba(217, 119, 6, 0.32);
+  border-left: 4px solid var(--amber);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.alert-box strong {
+  display: block;
+  font-size: 13px;
+  color: var(--amber);
+  margin-bottom: 4px;
+}
+
+.alert-box ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.alert-box li {
+  margin-bottom: 3px;
+}
+
+.tableline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-subtle);
+  font-size: 13px;
+}
+
+.tableline:last-of-type {
+  border-bottom: 0;
+}
+
+.tableline b {
+  font-variant-numeric: tabular-nums;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Filters */
+.dashfilter {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.dashfilter select {
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+
+.dashfilter select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Charts & Interactive Tooltips */
+.chart-tooltip {
+  background: #0b1324;
+  color: #ffffff;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: var(--radius-md);
+  padding: 10px 13px;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.chart-tooltip span {
+  color: #cbd5e1;
+  font-size: 11.5px;
+}
+
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 132px;
+  padding: 14px 4px 2px;
+}
+
+.chartgrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.chartgrid.span-12 {
+  grid-template-columns: repeat(12, minmax(46px, 1fr));
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.chartgrid.span-scroll {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.chartgrid.span-scroll .colbar {
+  flex: 0 0 54px;
+  min-width: 54px;
+}
+
+.colbar {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.colbar:hover i, .colbar.selected i {
+  filter: brightness(1.12);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.colbar i {
+  display: block;
+  width: 100%;
+  max-width: 36px;
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  border-radius: 8px 8px 3px 3px;
+  min-height: 4px;
+  transition: height 0.35s ease, filter 0.15s ease;
+}
+
+.chartgrid.eff-bars .colbar i {
+  background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+}
+
+.chartgrid.yearly-bars .colbar i {
+  background: linear-gradient(180deg, #818cf8 0%, #4f46e5 100%);
+}
+
+.colbar small {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.colbar small:last-child {
+  font-weight: 500;
+  margin-top: 2px;
+  color: var(--ink-secondary);
+}
+
+.metricrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line-subtle);
+  font-size: 13px;
+}
+
+.metricrow:last-child {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+
+.meter {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+  margin-top: 7px;
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #06b6d4 0%, #0284c7 100%);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.subheading {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  margin: 4px 0 10px;
+}
+
+/* Donut Chart */
+.donutrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 10px 0 4px;
+}
+
+.donut {
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  position: relative;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.05);
+}
+
+.donutcenter {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  pointer-events: none;
+}
+
+.donutcenter b {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+.donutcenter small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.donutlegend {
+  width: 100%;
+  max-width: 560px;
+}
+
+.legenditem {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line-subtle);
+  font-size: 12.5px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.legenditem:hover, .legenditem.active {
+  background: var(--bg-subtle);
+}
+
+.legenditem:last-child {
+  border-bottom: 0;
+}
+
+.legendname {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.legenditem small {
+  grid-column: 2 / 4;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* Monthly Petrol Price Editor */
+.petrol-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.petrol-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.petrol-card label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.petrol-card input {
+  width: 100%;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  padding: 6px 9px;
+  background: var(--input-bg);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.petrol-card.current-month {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.petrol-archive-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-subtle);
+}
+
+.petrol-archive-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-subtle);
+  font-size: 12.5px;
+  flex-wrap: wrap;
+}
+
+.petrol-archive-row:last-child {
+  border-bottom: 0;
+}
+
+.petrol-archive-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.petrol-archive-controls input {
+  width: 96px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  padding: 5px 8px;
+  background: var(--input-bg);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.settingrow {
+  padding: 4px 0 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.settingrow b {
+  font-size: 14.5px;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.reminder-box {
+  background: var(--accent-soft);
+  border: 1px solid rgba(2, 132, 199, 0.28);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.reminder-box strong {
+  display: block;
+  font-size: 13px;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.reminder-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(2, 132, 199, 0.15);
+}
+
+.reminder-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.share-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  color: var(--ink);
+}
+
+@media (min-width: 680px) {
+  .top { padding: 24px 28px 26px; }
+  .telemetry-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .content { padding: 24px 20px; }
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .modal { align-items: center; padding: 20px; }
+  .sheet { border-radius: 24px; padding: 24px; }
+  .tabs {
+    max-width: 580px;
+    margin: 0 auto 16px;
+    bottom: 14px;
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-lg);
+  }
+  .fab { bottom: 30px; }
+}
+
+@media (max-width: 480px) {
+  .formgrid { grid-template-columns: 1fr; }
+  .stat .value { font-size: 18.5px; }
+}
+
+.preview-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 13px 14px;
+  margin: 12px 0;
+  font-size: 12.5px;
+}
+
+.preview-box b {
+  color: var(--ink);
+}
+
+.mode-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+
+.mode-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  cursor: pointer;
+}
+
+.mode-option input[type="radio"] {
+  margin-top: 3px;
+}
+
+.mode-option strong {
+  display: block;
+  font-size: 13px;
+}
+
+.mode-option small {
+  display: block;
+  color: var(--muted);
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+
+/* Sticky Scroll-Spy Section Jump Bar */
+.section-spy-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 19;
+  background: var(--nav-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+  padding: 8px 14px;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-110%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+}
+
+.section-spy-bar.visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.section-spy-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.section-spy-inner::-webkit-scrollbar {
+  display: none;
+}
+
+.spy-pill {
+  border: 1px solid var(--line);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.spy-pill:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.spy-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 2px 8px var(--accent-glow);
+}
+
+.spy-pill.top-btn {
+  background: var(--card);
+  color: var(--accent);
+  border-color: var(--accent-soft);
+  padding: 5px 9px;
+}
+
+/* Scroll margin & collapsible panel controls */
+section.panel {
+  scroll-margin-top: 56px;
+}
+
+.panel-toggle-btn {
+  border: 1px solid var(--line);
+  background: var(--bg-subtle);
+  color: var(--muted);
+  border-radius: 8px;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.panel-toggle-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+section.panel.collapsed .panel-body {
+  display: none;
+}
+
+section.panel.collapsed .sectionhead {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+
+
+/* Vehicle Master Data Grid */
+.master-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+
+.master-cell {
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.master-cell .m-lbl {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  color: var(--muted);
+}
+
+.master-cell .m-val {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.master-cell .m-val.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  letter-spacing: 0.4px;
+}
+
+@media (min-width: 680px) {
+  .master-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .master-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Compact Header on Non-Cockpit Pages */
+header.top.compact {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  border-radius: 0 0 20px 20px;
+}
+
+header.top.compact .car,
+header.top.compact .telemetry-strip {
+  display: none;
+}
+
+@media (min-width: 680px) {
+  header.top.compact {
+    padding: 16px 28px;
+  }
+}
+
+
+/* Validation Styling */
+.input-invalid {
+  border-color: var(--red) !important;
+  box-shadow: 0 0 0 3px var(--red-soft) !important;
+}
+
+.field-error {
+  color: var(--red);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-top: 2px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="section-spy-bar" id="sectionSpyBar" aria-label="Page sections">
+    <div class="section-spy-inner" id="sectionSpyInner"></div>
+  </div>
+  <header class="top">
+    <div class="topline">
+      <div class="brand-group">
+        <span class="brand-badge" aria-hidden="true">⚡</span>
+        <div class="brand-meta">
+          <div class="brand">PUNCH EV <span class="brand-studio">· VOLT STUDIO</span></div>
+          <div class="sub">Telemetry, charging &amp; ownership journal</div>
+        </div>
+      </div>
+      <div class="top-controls">
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle dark or light theme">🌙 Dark</button>
+        <span class="pill" id="saveState">● Saved</span>
+      </div>
+    </div>
+
+    <div class="car">
+      <div class="car-identity">
+        <strong id="carTitle">Tata Punch EV</strong>
+        <small id="carSub">Empowered+ S 40 kWh</small>
+      </div>
+      <div class="pill reg" id="regNo" title="Vehicle registration number">TN 19 CW 2668</div>
+    </div>
+
+    <div class="telemetry-strip" id="telemetryStrip"></div>
+  </header>
+
+  <main class="content" id="view"></main>
+
+  <button class="fab" id="quickAdd">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    <span id="quickAddLabel">Add reading</span>
+  </button>
+
+  <nav class="tabs">
+    <button data-tab="cockpit" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
+      Cockpit
+    </button>
+    <button data-tab="drive">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+      Drive
+    </button>
+    <button data-tab="energy">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+      Energy &amp; Tolls
+    </button>
+    <button data-tab="garage" id="tabGarageBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+      Garage
+    </button>
+  </nav>
+</div>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <div class="sheethead">
+      <h3 id="modalTitle">Add entry</h3>
+      <button class="close" id="closeModal" aria-label="Close">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<input type="file" id="restoreFile" accept="application/json,.json" class="hidden">
+
+<script>
+(()=>{
+const KEY='punchEVTracker_v1';
+const SCHEMA_VERSION=2;
+const LS_PRIMARY_KEY='punchEVTracker_mirror_v2';
+const LS_STAGING_KEY='punchEVTracker_staging_v2';
+const MAX_SNAPSHOTS=8;
+const COLLECTIONS=['insurance','warranties','components','services','fastag','tolls','annualPasses','diary','expenses','odo','charges'];
+
+const today=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=v=>{let n=Number(v);return Number.isFinite(n)?n:0};
+const money=v=>'₹'+num(v).toLocaleString('en-IN',{minimumFractionDigits:Number.isInteger(num(v))?0:2,maximumFractionDigits:2});
+const dec=v=>num(v).toLocaleString('en-IN',{maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function computeChecksum(obj){
+  let str=JSON.stringify(obj);
+  let h=2166136261;
+  for(let i=0;i<str.length;i++){
+    h^=str.charCodeAt(i);
+    h=Math.imul(h,16777619);
+  }
+  return (h>>>0).toString(16).padStart(8,'0') + ':' + str.length;
+}
+
+function normalizeState(raw){
+  let base=structuredClone(defaults);
+  let d=(raw && typeof raw==='object')?(raw.data||raw):{};
+  let merged={
+    ...base,
+    ...d,
+    schemaVersion:SCHEMA_VERSION,
+    updatedAt:d.updatedAt||raw?.exportedAt||new Date().toISOString(),
+    vehicleMaster:{...base.vehicleMaster,...(d.vehicleMaster||{})},
+    settings:{...base.settings,...(d.settings||{})},
+    monthlyPetrolPrices:{...(base.monthlyPetrolPrices||{}),...(d.monthlyPetrolPrices||{})}
+  };
+  COLLECTIONS.forEach(k=>{
+    if(!Array.isArray(merged[k])) merged[k]=[];
+  });
+  return merged;
+}
+
+let storageStatus={backend:'Initializing',quotaText:'',persistent:false,snapshots:[]};
+
+const defaults={
+  vehicleMaster:{
+    company:'Tata',
+    make:'Punch',
+    variant:'Empowered + S 40 KW',
+    fuel:'Electric',
+    colour:'Pristine White PRWT GYCRNBK',
+    carNumber:'TN 19 CW 2668',
+    regRto:'Thirukalkundram',
+    regDate:'09-Oct-26',
+    deliveryDate:'17-Oct-26',
+    fitnessUpto:'08-Oct-41',
+    chassisNo:'MAT833044TPJX7910',
+    motorNo:'TZ180XS1510827700661',
+    mfgMonthYear:'Sep-26',
+    fastagBank:'IDFC',
+    fastagNumber:'34161FA820328EE84E150280',
+    exShowroom:1299000,
+    insuranceCost:83145,
+    roadTax:1500,
+    tcs:12990,
+    rtoOutstation:3500,
+    fastagCost:600,
+    discount:30735,
+    finalPrice:1370000
+  },
+  settings:{
+    vehicle:'Tata Punch EV Empowered+ S 40 kWh',
+    registration:'TN 19 CW 2668',
+    purchasePrice:1370000,
+    petrolPriceDiff:200000,
+    battery:40,
+    petrolMileage:14,
+    petrolPrice:108.12,
+    homeTariff:8,
+    solarTariff:3,
+    officeTariff:0,
+    publicGST:18,
+    deliveryDate:'2026-10-08',
+    baselineEfficiency:8.875,
+    gridCo2Factor:0.716,
+    reminderDays:30,
+    reminderKm:500,
+    lastOperator:'',
+    lastPlace:'',
+    lastPublicOperator:'',
+    lastPublicPlace:'',
+    lastPaymentMode:'',
+    uiTheme:'light'
+  },
+  monthlyPetrolPrices:{},
+  odo:[
+    {id:'o1',date:'2026-09-30',km:11,soc:37,note:'Imported from workbook'},
+    {id:'o2',date:'2026-10-31',km:1143,soc:98,note:'Imported from workbook'},
+    {id:'o3',date:'2026-11-27',km:2768,soc:49,note:'Imported from workbook'}
+  ],
+  charges:[
+    {id:'c1',date:'2026-09-25',kind:'Public DC',operator:'Tata Power',place:'Pune factory',start:33,end:37,kwh:1.6,tariff:0,gst:0,other:0,cost:0,note:'Imported from workbook; verify whether complimentary'},
+    {id:'c2',date:'2026-09-25',kind:'Public DC',operator:'Tata Power',place:'Pune factory',start:37,end:37,kwh:0,tariff:0,gst:0,other:0,cost:0,note:'Imported from workbook; zero energy session'},
+    {id:'c3',date:'2026-10-08',kind:'Public AC',operator:'Tata Power',place:'Gokulam Yard',start:29,end:38,kwh:3.6,tariff:0,gst:0,other:0,cost:0,note:'Imported from workbook; verify complimentary'},
+    {id:'c4',date:'2026-10-08',kind:'Public AC',operator:'Tata Power',place:'Gokulam CGL Showroom',start:25,end:100,kwh:30,tariff:0,gst:0,other:0,cost:0,note:'Imported from workbook; verify complimentary'}
+  ],
+  expenses:[
+    {id:'e1',date:'2026-06-01',event:'Booking advance paid',amount:21000,type:'Purchase',mode:'Cash',note:'CGL26-27/BKR59'},
+    {id:'e2',date:'2026-09-25',event:'Part payment 1',amount:100000,type:'Purchase',mode:'BHIM',note:'CGL26-27/BR267'},
+    {id:'e3',date:'2026-09-26',event:'Part payment 2',amount:100000,type:'Purchase',mode:'BHIM',note:'CGL26-27/GPR295'},
+    {id:'e4',date:'2026-09-30',event:'Part payment 3',amount:300000,type:'Purchase',mode:'Indian Bank IMPS',note:'CGL26-27/BR273'},
+    {id:'e5',date:'2026-10-05',event:'Part payment 4',amount:200000,type:'Purchase',mode:'Indian Bank IMPS',note:'CGL26-27/BR276'},
+    {id:'e6',date:'2026-10-08',event:'Part payment 5',amount:149000,type:'Purchase',mode:'Cash',note:'CR/CHEN/26-27/149'},
+    {id:'e7',date:'2026-10-08',event:'Final payment',amount:500000,type:'Purchase',mode:'Indian Bank IMPS',note:'CGL26-27/BR283'}
+  ],
+  services:[
+    {id:'s1',date:'',name:'First Free Service',dueDate:'2026-12-17',dueKm:1000,cost:0,status:'Planned',note:'Imported planned service'},
+    {id:'s2',date:'',name:'Second Free Service',dueDate:'2027-06-17',dueKm:7500,cost:0,status:'Planned',note:'Imported planned service'}
+  ],
+  diary:[
+    {id:'d1',date:'2026-06-01',event:'Booking done at Gokulam Tata, Chengalpattu',note:'Sales Person: Dinesh'},
+    {id:'d2',date:'2026-09-24',event:'Escalated repeated delay in vehicle allotment',note:''},
+    {id:'d3',date:'2026-09-25',event:'VIN allotment done',note:'MAT833044TPJX7910'},
+    {id:'d4',date:'2026-10-08',event:'PDI completed; no issues found',note:'Vehicle brought to Gokulam Chengalpattu showroom'},
+    {id:'d5',date:'2026-10-08',event:'Full payment completed',note:'Receipts recorded in Expenses'},
+    {id:'d6',date:'2026-10-09',event:'Registration completed',note:'TN 19 CW 2668'}
+  ],
+  fastag:[],
+  tolls:[],
+  annualPasses:[],
+  warranties:[],
+  components:[],
+  insurance:[
+    {id:'i1',provider:'Royal Sundaram',type:'Own Damage',from:'2026-10-09',to:'2027-10-08',premium:51490,note:'Policy TABL199448000100'},
+    {id:'i2',provider:'Royal Sundaram',type:'Third Party',from:'2026-10-09',to:'2029-10-08',premium:0,note:'Policy TABL199448000100'}
+  ]
+};
+
+let db, state;
+let tab='cockpit'; // 'cockpit' | 'drive' | 'energy' | 'garage'
+let energySub='charging'; // 'charging' | 'fastag'
+let garageSub='expenses'; // 'expenses' | 'care' | 'diary' | 'system'
+
+let dashYear='Lifetime', dashMonth='';
+let listLimits={};
+let listRegistry={};
+let modalListState={key:'',search:'',year:'All'};
+let donutMetric='kwh';
+let selectedTooltip={};
+let showPastPetrolMonths=false;
+let petrolFilterYear='All';
+let savingsListMode='monthly';
+
+function setSavingsListMode(m){
+  savingsListMode = m === 'yearly' ? 'yearly' : 'monthly';
+  listLimits['monthlySavingsList'] = PAGE_INITIAL;
+  render();
+}
+
+let graphHorizon={
+  kmBar:'6m',
+  effBar:'6m',
+  chgBar:'6m'
+};
+
+const PAGE_INITIAL=5;
+const PAGE_STEP=10;
+
+function applyTheme(){
+  let isDark=(state?.settings?.uiTheme)==='dark';
+  document.body.classList.toggle('theme-dark',isDark);
+  let btn=document.getElementById('themeToggle');
+  if(btn) btn.innerHTML=isDark?'☀️ Light':'🌙 Dark';
+  let meta=document.getElementById('metaThemeColor');
+  if(meta) meta.setAttribute('content',isDark?'#040811':'#060b16');
+}
+
+function toggleTheme(){
+  state.settings.uiTheme=(state.settings.uiTheme==='dark')?'light':'dark';
+  applyTheme();
+  save();
+}
+
+function setSubTab(group,val){
+  if(group==='energy') energySub=val;
+  if(group==='garage') garageSub=val;
+  render();
+}
+
+function setDonutMetric(m){
+  donutMetric=m==='cost'?'cost':'kwh';
+  render();
+}
+
+function selectChartTip(key,text){
+  if(!key)return;
+  selectedTooltip[key]=selectedTooltip[key]===text?'':text;
+  render();
+}
+
+function setGraphHorizon(graphKey,h){
+  graphHorizon[graphKey]=['6m','12m','all','yearly'].includes(h)?h:'6m';
+  render();
+}
+
+function graphHorizonButtons(graphKey){
+  let cur=graphHorizon[graphKey]||'6m';
+  const opts=[['6m','6M'],['12m','12M'],['all','All Mo'],['yearly','Yearly']];
+  return `<div class="actions">${opts.map(([val,lbl])=>`<button class="btn small ${cur===val?'secondary active-toggle':'secondary'}" type="button" onclick="setGraphHorizon('${graphKey}','${val}')">${lbl}</button>`).join('')}</div>`;
+}
+
+function buildHorizonSeries(monthKeys,getMonthObj,horizon){
+  let sortedKeys=[...monthKeys].sort();
+  if(horizon==='yearly'){
+    let byYear={};
+    sortedKeys.forEach(m=>{
+      let y=m.slice(0,4);
+      byYear[y]??={key:y,label:y,months:[]};
+      byYear[y].months.push(getMonthObj(m));
+    });
+    return Object.values(byYear).sort((a,b)=>a.key.localeCompare(b.key)).map(yr=>({
+      key:yr.key,
+      label:yr.label,
+      isYearly:true,
+      items:yr.months
+    }));
+  }
+  let sliceKeys=horizon==='12m'?sortedKeys.slice(-12):horizon==='all'?sortedKeys:sortedKeys.slice(-6);
+  return sliceKeys.map(m=>({
+    key:m,
+    label:monthYearLabel(m),
+    isYearly:false,
+    items:[getMonthObj(m)]
+  }));
+}
+
+const currentMonthKey=()=>new Date().toISOString().slice(0,7);
+function togglePastPetrolMonths(){showPastPetrolMonths=!showPastPetrolMonths;render()}
+function setPetrolFilterYear(y){petrolFilterYear=y||'All';render()}
+function addOrFocusPetrolMonth(m){
+  if(!m||!/^\d{4}-\d{2}$/.test(m))return;
+  if(state.monthlyPetrolPrices[m]===undefined){
+    state.monthlyPetrolPrices[m]=getPetrolPriceForMonth(m);
+  }
+  showPastPetrolMonths=true;
+  petrolFilterYear=m.slice(0,4);
+  save().then(render);
+}
+
+function currentOdoKm(){
+  if(!state.odo||!state.odo.length)return 0;
+  return Math.max(0,...state.odo.map(x=>num(x.km)));
+}
+
+function reminderThresholds(){
+  let s=state.settings||{};
+  return {
+    days: num(s.reminderDays)>0 ? num(s.reminderDays) : 30,
+    km: num(s.reminderKm)>0 ? num(s.reminderKm) : 500
+  };
+}
+
+function evalReminderItem(label,kind,dateStr,dueKm,note,curKm){
+  let th=reminderThresholds();
+  let nowD=new Date();
+  let dayMs=86400000;
+  let daysLeft=null, kmLeft=null;
+  let dateTriggered=false, kmTriggered=false;
+
+  if(dateStr){
+    daysLeft=Math.ceil((new Date(dateStr+'T23:59:59')-nowD)/dayMs);
+    if(daysLeft<=th.days) dateTriggered=true;
+  }
+  if(dueKm!==undefined && dueKm!==null && dueKm!=='' && num(dueKm)>0){
+    kmLeft=num(dueKm)-curKm;
+    if(curKm>0 && kmLeft<=th.km) kmTriggered=true;
+  }
+  if(!dateTriggered && !kmTriggered) return null;
+
+  let parts=[];
+  let triggerBadge='';
+  if(dateTriggered && kmTriggered) triggerBadge='Date & km due';
+  else if(kmTriggered) triggerBadge='Sooner by km';
+  else triggerBadge='Sooner by date';
+
+  if(daysLeft!==null){
+    parts.push(daysLeft<0?`${Math.abs(daysLeft)}d overdue (${dateStr})`:daysLeft===0?`Due today (${dateStr})`:`In ${daysLeft}d (${dateStr})`);
+  }
+  if(kmLeft!==null && curKm>0){
+    parts.push(kmLeft<=0?`Odometer due (${dec(dueKm)} km · now ${dec(curKm)} km)`:`In ${dec(kmLeft)} km (at ${dec(dueKm)} km)`);
+  }else if(kmLeft!==null){
+    parts.push(`At ${dec(dueKm)} km`);
+  }
+
+  let urgency=Math.min(
+    dateTriggered ? (daysLeft/Math.max(1,th.days)) : 999,
+    kmTriggered ? (kmLeft/Math.max(1,th.km)) : 999
+  );
+  return {label,kind,triggerBadge,status:parts.join(' · '),note:note||'',urgency};
+}
+
+function upcomingReminders(curKm){
+  let out=[];
+  let activeKm=curKm>0?curKm:currentOdoKm();
+  (state.services||[]).filter(s=>s.status!=='Completed').forEach(s=>{
+    let r=evalReminderItem(s.name||'Scheduled Service','Service',s.dueDate,s.dueKm,s.note,activeKm);
+    if(r) out.push(r);
+  });
+  (state.insurance||[]).forEach(i=>{
+    let r=evalReminderItem(`${i.provider||'Insurance'} (${i.type||'Policy'})`,'Insurance',i.to,i.km,i.note,activeKm);
+    if(r) out.push(r);
+  });
+  (state.warranties||[]).forEach(w=>{
+    let r=evalReminderItem(w.name||'Warranty','Warranty',w.to,w.km,w.note,activeKm);
+    if(r) out.push(r);
+  });
+  (state.components||[]).forEach(c=>{
+    let r=evalReminderItem(c.name||'Component Warranty','Component',c.to,c.km,c.note,activeKm);
+    if(r) out.push(r);
+  });
+  return out.sort((a,b)=>a.urgency-b.urgency);
+}
+
+function upcomingRemindersBanner(curKm){
+  let activeKm=curKm>0?curKm:currentOdoKm();
+  let th=reminderThresholds();
+  let items=upcomingReminders(activeKm);
+  if(!items.length)return '';
+  return `<div class="reminder-box"><strong>🔔 Upcoming Reminders (Within ${th.days} Days or ${dec(th.km)} km)</strong>${items.map(it=>`<div class="reminder-item"><div><b>${esc(it.label)}</b> <span class="tag">${esc(it.kind)}</span> <span class="tag warn">${esc(it.triggerBadge)}</span>${it.note?`<div class="muted" style="font-size:11px;margin-top:2px">${esc(it.note)}</div>`:''}</div><div style="text-align:right;font-size:12px;font-weight:700;color:var(--accent)">${esc(it.status)}</div></div>`).join('')}</div>`;
+}
+
+function buildMonthlySummaryText(m){
+  let s=state.settings||{};
+  let dbm=distanceByMonth();
+  let months=dbm.out||{};
+  let targetM=m || [...Object.keys(months)].sort().pop() || currentMonthKey();
+  let km=num(months[targetM]);
+  let mCharges=(state.charges||[]).filter(x=>(x.date||'').slice(0,7)===targetM);
+  let kwh=mCharges.reduce((a,x)=>a+num(x.kwh),0);
+  let spend=mCharges.reduce((a,x)=>a+num(x.cost),0);
+  let pPrice=getPetrolPriceForMonth(targetM);
+  let pAvoided=monthPetrolCostAvoided(targetM,km);
+  let netSaving=pAvoided-spend;
+  let litres=km/Math.max(0.01,num(s.petrolMileage));
+  let petrolCo2=litres*2.31;
+  let gridKwh=mCharges.filter(x=>!['Home Solar','Office Solar'].includes(x.kind)).reduce((a,x)=>a+num(x.kwh),0);
+  let gridFactor=num(s.gridCo2Factor??0.716);
+  let netCo2=petrolCo2-(gridKwh*gridFactor);
+  let eff=kwh>0?dec(km/kwh)+' km/kWh':'N/A';
+
+  return [
+    `${s.vehicle||'Tata Punch EV'} (${s.registration||''}) — ${monthYearLabel(targetM)} Summary`,
+    `• Distance: ${dec(km)} km`,
+    `• Energy Logged: ${dec(kwh)} kWh (${mCharges.length} sessions · Eff: ${eff})`,
+    `• Charging Spend: ${money(spend)}`,
+    `• Petrol Avoided (@ ${money(pPrice)}/L, ${dec(s.petrolMileage)} km/L): ${money(pAvoided)}`,
+    `• Net Fuel/Charging Saving: ${money(netSaving)}`,
+    `• Est. Net CO₂ Saved: ${dec(netCo2)} kg`
+  ].join('\n');
+}
+
+function copyMonthlySummary(m){
+  let txt=buildMonthlySummaryText(m);
+  let el=document.getElementById('shareSummaryBox');
+  if(el) el.textContent=txt;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>{
+      let st=document.getElementById('copySummaryStatus');
+      if(st) st.textContent='Copied to clipboard!';
+    }).catch(()=>{
+      let st=document.getElementById('copySummaryStatus');
+      if(st) st.textContent='Ready to select & copy below.';
+    });
+  }
+}
+
+function bindOdoLiveDelta(formEl,prevKm){
+  let update=()=>{
+    let d=Object.fromEntries(new FormData(formEl).entries());
+    let cur=num(d.km);
+    let box=formEl.querySelector('#odoDeltaPreview');
+    if(box){
+      if(prevKm>0 && d.km!==''){
+        let diff=cur-prevKm;
+        let sign=diff>=0?'+':'';
+        box.innerHTML=`Previous reading: <b>${dec(prevKm)} km</b> · Delta: <b class="${diff>=0?'green':'amber'}">${sign}${dec(diff)} km</b>`;
+      }else{
+        box.innerHTML=`Previous reading: <b>${prevKm>0?dec(prevKm)+' km':'None'}</b> · Enter odometer to see distance delta.`;
+      }
+    }
+  };
+  formEl.querySelectorAll('input[name="km"]').forEach(el=>{
+    el.addEventListener('input',update);
+    el.addEventListener('change',update);
+  });
+  update();
+}
+
+function getListLimit(key){return listLimits[key]||PAGE_INITIAL}
+function viewMoreList(key,step=PAGE_STEP){
+  listLimits[key]=getListLimit(key)+step;
+  render();
+}
+function collapseList(key){
+  listLimits[key]=PAGE_INITIAL;
+  render();
+}
+function openFullListModal(key){
+  let reg=listRegistry[key];
+  if(!reg)return;
+  modalListState={key,search:'',year:'All'};
+  document.getElementById('modalTitle').textContent=reg.title+' ('+reg.items.length+')';
+  renderFullListModalBody();
+  document.getElementById('modal').classList.add('show');
+}
+function updateFullListModalFilter(field,val){
+  modalListState[field]=val;
+  renderFullListModalBody();
+}
+function renderFullListModalBody(){
+  let reg=listRegistry[modalListState.key];
+  if(!reg)return;
+  let items=reg.items||[];
+  let years=[...new Set(items.map(x=>(x[reg.dateField||'date']||'').slice(0,4)).filter(Boolean))].sort().reverse();
+  let q=(modalListState.search||'').trim().toLowerCase();
+  let yr=modalListState.year||'All';
+
+  let filtered=items.filter(x=>{
+    let dStr=String(x[reg.dateField||'date']||'');
+    if(yr!=='All' && !dStr.startsWith(yr))return false;
+    if(q){
+      let hay=JSON.stringify(x).toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    return true;
+  });
+
+  let yearSel=years.length>1?`<select aria-label="Filter by year" onchange="updateFullListModalFilter('year',this.value)"><option value="All" ${yr==='All'?'selected':''}>All years (${items.length})</option>${years.map(y=>`<option value="${esc(y)}" ${yr===y?'selected':''}>${esc(y)}</option>`).join('')}</select>`:'';
+
+  let html=`<div class="modal-filter-bar">
+    <input type="search" placeholder="Search date, notes, km, amount..." value="${esc(modalListState.search)}" oninput="updateFullListModalFilter('search',this.value)">
+    ${yearSel}
+  </div>
+  <div class="muted" style="font-size:11.5px;margin-bottom:8px">Showing ${filtered.length} of ${items.length} entries</div>
+  ${filtered.length?`<div class="list">${filtered.map(reg.renderItem).join('')}</div>`:`<div class="empty">No matching entries found.</div>`}`;
+
+  document.getElementById('modalBody').innerHTML=html;
+}
+
+function renderListItems(key,items,renderItem,emptyText,title='History',dateField='date'){
+  listRegistry[key]={title,items,renderItem,dateField};
+  if(!items||!items.length)return `<div class="empty">${emptyText}</div>`;
+  let limit=getListLimit(key);
+  let shown=items.slice(0,limit);
+  let rem=items.length-shown.length;
+  let nextStep=Math.min(PAGE_STEP,rem);
+
+  if(items.length<=PAGE_INITIAL){
+    return `<div class="list">${shown.map(renderItem).join('')}</div>`;
+  }
+
+  let controls=`<div class="list-controls">
+    <span class="list-count">Showing ${shown.length} of ${items.length}</span>
+    <div class="actions">
+      ${rem>0?`<button class="btn secondary small" type="button" onclick="viewMoreList('${key}',${PAGE_STEP})">View more (+${nextStep})</button>`:''}
+      ${items.length>PAGE_INITIAL?`<button class="btn secondary small" type="button" onclick="openFullListModal('${key}')">View all / Search (${items.length})</button>`:''}
+      ${limit>PAGE_INITIAL?`<button class="btn secondary small" type="button" onclick="collapseList('${key}')">Collapse</button>`:''}
+    </div>
+  </div>`;
+
+  return `<div class="list">${shown.map(renderItem).join('')}</div>${controls}`;
+}
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    if(!indexedDB){resolve(null);return}
+    let r=indexedDB.open('PunchEVLocalDB',2);
+    r.onupgradeneeded=e=>{
+      let d=e.target.result;
+      if(!d.objectStoreNames.contains('app')) d.createObjectStore('app');
+      if(!d.objectStoreNames.contains('snapshots')) d.createObjectStore('snapshots');
+    };
+    r.onsuccess=()=>resolve(r.result);
+    r.onerror=()=>reject(r.error);
+  });
+}
+
+async function readSnapshotsFromDB(){
+  if(!db) return [];
+  try{
+    return await new Promise(res=>{
+      let tx=db.transaction('snapshots','readonly');
+      let q=tx.objectStore('snapshots').get('rolling');
+      q.onsuccess=()=>res(Array.isArray(q.result)?q.result:[]);
+      q.onerror=()=>res([]);
+    });
+  }catch(e){return []}
+}
+
+async function writeSnapshotsToDB(list){
+  if(!db) return;
+  try{
+    await new Promise((res,rej)=>{
+      let tx=db.transaction('snapshots','readwrite');
+      tx.objectStore('snapshots').put(list.slice(0,MAX_SNAPSHOTS),'rolling');
+      tx.oncomplete=res;
+      tx.onerror=()=>rej(tx.error);
+    });
+  }catch(e){}
+}
+
+async function recordSnapshot(reason='Auto-save'){
+  try{
+    let snap={
+      id:uid(),
+      createdAt:new Date().toISOString(),
+      reason,
+      checksum:computeChecksum(state),
+      counts:Object.fromEntries(COLLECTIONS.map(k=>[k,(state[k]||[]).length])),
+      data:structuredClone(state)
+    };
+    let list=await readSnapshotsFromDB();
+    if(list.length && list[0].checksum===snap.checksum && reason==='Auto-save') return;
+    list.unshift(snap);
+    list=list.slice(0,MAX_SNAPSHOTS);
+    storageStatus.snapshots=list;
+    await writeSnapshotsToDB(list);
+  }catch(e){}
+}
+
+async function restoreSnapshot(snapId){
+  let list=storageStatus.snapshots.length?storageStatus.snapshots:await readSnapshotsFromDB();
+  let found=list.find(s=>s.id===snapId);
+  if(!found||!found.data) return alert('Snapshot not found.');
+  if(!confirm(`Restore snapshot from ${new Date(found.createdAt).toLocaleString('en-IN')} (${found.reason})?`)) return;
+  state=normalizeState(found.data);
+  await save('Snapshot restore');
+  render();
+  alert('Snapshot restored.');
+}
+
+async function checkStorageHealth(){
+  try{
+    if(navigator.storage && navigator.storage.persist){
+      storageStatus.persistent=await navigator.storage.persist();
+    }
+    if(navigator.storage && navigator.storage.estimate){
+      let est=await navigator.storage.estimate();
+      let usedMB=((est.usage||0)/(1024*1024)).toFixed(2);
+      let quotaMB=((est.quota||0)/(1024*1024)).toFixed(0);
+      storageStatus.quotaText=`${usedMB} MB used of ~${quotaMB} MB`;
+    }
+  }catch(e){}
+}
+
+function readMirrorFromLocalStorage(){
+  for(let k of [LS_PRIMARY_KEY,KEY]){
+    try{
+      let raw=localStorage.getItem(k);
+      if(!raw) continue;
+      let parsed=JSON.parse(raw);
+      let payload=parsed.data||parsed;
+      if(parsed.checksum && computeChecksum(payload)!==parsed.checksum) continue;
+      return normalizeState(payload);
+    }catch(e){}
+  }
+  return null;
+}
+
+async function load(){
+  let idbState=null;
+  try{
+    db=await openDB();
+    if(db){
+      idbState=await new Promise(res=>{
+        let tx=db.transaction('app','readonly'),q=tx.objectStore('app').get(KEY);
+        q.onsuccess=()=>res(q.result||null);
+        q.onerror=()=>res(null);
+      });
+      storageStatus.backend='IndexedDB + LocalStorage Mirror';
+      storageStatus.snapshots=await readSnapshotsFromDB();
+    }else{
+      storageStatus.backend='LocalStorage Only';
+    }
+  }catch(e){
+    storageStatus.backend='LocalStorage Fallback';
+  }
+
+  let lsState=readMirrorFromLocalStorage();
+  if(idbState && lsState){
+    let tIdb=Date.parse(idbState.updatedAt||0)||0;
+    let tLs=Date.parse(lsState.updatedAt||0)||0;
+    state=normalizeState(tLs>tIdb?lsState:idbState);
+  }else if(idbState){
+    state=normalizeState(idbState);
+  }else if(lsState){
+    state=normalizeState(lsState);
+  }else{
+    state=normalizeState(defaults);
+    await save('Initial seed');
+  }
+
+  await checkStorageHealth();
+  applyTheme();
+  render();
+}
+
+async function save(reason='Auto-save'){
+  state.schemaVersion=SCHEMA_VERSION;
+  state.updatedAt=new Date().toISOString();
+  let sum=computeChecksum(state);
+  let envelope={app:'Punch EV Tracker',schemaVersion:SCHEMA_VERSION,savedAt:state.updatedAt,checksum:sum,data:state};
+
+  // Write-ahead staging in localStorage
+  try{
+    localStorage.setItem(LS_STAGING_KEY,JSON.stringify(envelope));
+  }catch(e){}
+
+  let idbOk=false, lsOk=false;
+  try{
+    if(db){
+      await new Promise((res,rej)=>{
+        let tx=db.transaction('app','readwrite');
+        tx.objectStore('app').put(structuredClone(state),KEY);
+        tx.oncomplete=res;
+        tx.onerror=()=>rej(tx.error);
+      });
+      idbOk=true;
+    }
+  }catch(e){}
+
+  try{
+    localStorage.setItem(LS_PRIMARY_KEY,JSON.stringify(envelope));
+    localStorage.setItem(KEY,JSON.stringify(state));
+    localStorage.removeItem(LS_STAGING_KEY);
+    lsOk=true;
+  }catch(e){}
+
+  if(idbOk || lsOk){
+    await recordSnapshot(reason);
+    document.getElementById('saveState').textContent=idbOk&&lsOk?'● Saved (Dual)':'● Saved';
+  }else{
+    document.getElementById('saveState').textContent='! Save issue';
+  }
+}
+
+const sorted=(arr,key='date')=>[...(arr||[])].sort((a,b)=>String(b[key]||'').localeCompare(String(a[key]||'')));
+
+function getPetrolPriceForMonth(m){
+  let mp=state.monthlyPetrolPrices||{};
+  if(m && mp[m]!==undefined && mp[m]!=='' && Number.isFinite(Number(mp[m]))) return num(mp[m]);
+  if(m){
+    let priorMonths=Object.keys(mp).filter(k=>k<=m && mp[k]!==undefined && mp[k]!=='' && Number.isFinite(Number(mp[k]))).sort();
+    if(priorMonths.length) return num(mp[priorMonths[priorMonths.length-1]]);
+  }
+  return num(state.settings.petrolPrice);
+}
+
+function setMonthPetrolPrice(m,val){
+  if(!m)return;
+  if(val===''||val===null||val===undefined){
+    delete state.monthlyPetrolPrices[m];
+  }else{
+    let n=Number(val);
+    if(Number.isFinite(n)&&n>=0) state.monthlyPetrolPrices[m]=n;
+  }
+  save().then(render);
+}
+
+function allTrackedMonths(){
+  let s=new Set();
+  (state.odo||[]).forEach(x=>{if(x.date&&x.date.length>=7)s.add(x.date.slice(0,7))});
+  (state.charges||[]).forEach(x=>{if(x.date&&x.date.length>=7)s.add(x.date.slice(0,7))});
+  Object.keys(state.monthlyPetrolPrices||{}).forEach(m=>{if(/^\d{4}-\d{2}$/.test(m))s.add(m)});
+  return [...s].sort();
+}
+
+function distanceByMonth(){
+  let rows=[...(state.odo||[])].filter(x=>x.date&&Number.isFinite(Number(x.km))).sort((a,b)=>a.date.localeCompare(b.date));
+  let out={},invalid=0,anomalies=[];
+  if(!rows.length)return {out,invalid,rows,anomalies};
+  let prev=0,prevRow=null;
+  rows.forEach((x,i)=>{
+    let cur=num(x.km),delta=cur-prev;
+    let m=x.date.slice(0,7);
+    if(delta<0){
+      invalid++;
+      anomalies.push({id:x.id,date:x.date,type:'Lower reading',msg:`${x.date}: Odometer ${dec(cur)} km is lower than previous reading ${dec(prev)} km (${dec(delta)} km). Ignored in distance total.`});
+      delta=0;
+    }else if(i>0 && delta>=250){
+      let monthCharges=(state.charges||[]).filter(c=>c.date && prevRow && c.date>=prevRow.date && c.date<=x.date);
+      let chargeKwh=monthCharges.reduce((a,c)=>a+num(c.kwh),0);
+      let expectedMinKwh=delta/14;
+      if(chargeKwh < expectedMinKwh*0.35){
+        anomalies.push({id:x.id,date:x.date,type:'Jump without charging',msg:`${x.date}: ${dec(delta)} km jump since ${prevRow.date}, but only ${dec(chargeKwh)} kWh charging logged in that window.`});
+      }
+    }
+    out[m]=(out[m]||0)+delta;
+    prev=cur;
+    prevRow=x;
+  });
+  return {out,invalid,rows,anomalies};
+}
+
+function monthPetrolCostAvoided(m,km){
+  let price=getPetrolPriceForMonth(m);
+  let mileage=Math.max(0.01,num(state.settings.petrolMileage));
+  return (num(km)/mileage)*price;
+}
+
+function totals(){
+  let odo=sorted(state.odo,'date'),dbm=distanceByMonth();
+  let distance=Object.values(dbm.out).reduce((a,v)=>a+num(v),0);
+  let energy=state.charges.reduce((s,x)=>s+num(x.kwh),0);
+  let chargeCost=state.charges.reduce((s,x)=>s+num(x.cost),0);
+  let petrol=Object.entries(dbm.out).reduce((s,[m,km])=>s+monthPetrolCostAvoided(m,km),0);
+  let net=petrol-chargeCost;
+  let running=state.expenses.filter(x=>x.type!=='Purchase').reduce((s,x)=>s+num(x.amount),0)+chargeCost+state.services.filter(x=>x.status==='Completed').reduce((s,x)=>s+num(x.cost),0);
+  let latestSocRow=odo.find(x=>x.soc!==''&&x.soc!==undefined&&x.soc!==null);
+  return{odo,distance,energy,chargeCost,petrol,net,running,eff:energy?distance/energy:0,latest:odo[0],latestSocRow,anomalies:dbm.anomalies};
+}
+
+function stat(label,value,hint='',cls=''){return `<div class="stat"><div class="label">${label}</div><div class="value ${cls}">${value}</div><div class="hint">${hint}</div></div>`}
+let collapsedPanels={};
+function panelKey(title){
+  let clean=String(title||'').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').trim();
+  return `${tab}_${tab==='energy'?energySub:(tab==='garage'?garageSub:'main')}_${clean}`;
+}
+function togglePanelCollapse(k){
+  collapsedPanels[k]=!collapsedPanels[k];
+  render();
+}
+function panel(title,body,action=''){
+  let k=panelKey(title);
+  let isCol=!!collapsedPanels[k];
+  let toggleBtn=`<button class="panel-toggle-btn" type="button" title="${isCol?'Expand section':'Collapse section'}" aria-label="${isCol?'Expand section':'Collapse section'}" onclick="togglePanelCollapse('${esc(k)}')">${isCol?'▸':'▾'}</button>`;
+  let rightSide=`<div class="actions" style="gap:6px;flex-wrap:nowrap">${action}${toggleBtn}</div>`;
+  return `<section class="panel ${isCol?'collapsed':''}" data-panel-key="${esc(k)}"><div class="sectionhead"><h2>${title}</h2>${rightSide}</div><div class="panel-body">${body}</div></section>`;
+}
+
+function renderTelemetryStrip(t){
+  let curKm=t.latest?dec(t.latest.km)+' km':'—';
+  let socVal=t.latestSocRow?num(t.latestSocRow.soc):null;
+  let socText=socVal!==null?dec(socVal)+'%':'—';
+  let costKm=t.distance>0?money(t.chargeCost/t.distance)+'/km':'—';
+  let netSav=money(t.net);
+  let netCls=t.net>=0?'emerald':'';
+
+  document.getElementById('telemetryStrip').innerHTML=`
+    <div class="tele-chip">
+      <div class="t-lbl"><span>Odometer</span><span>ODO</span></div>
+      <div class="t-val">${curKm}</div>
+    </div>
+    <div class="tele-chip">
+      <div class="t-lbl"><span>Battery SOC</span><span>${t.latestSocRow?esc(t.latestSocRow.date):'N/A'}</span></div>
+      <div class="t-val cyan">${socText}</div>
+      <div class="soc-mini-bar"><span style="width:${socVal!==null?Math.min(100,Math.max(0,socVal)):0}%"></span></div>
+    </div>
+    <div class="tele-chip">
+      <div class="t-lbl"><span>Running Cost</span><span>EV</span></div>
+      <div class="t-val">${costKm}</div>
+    </div>
+    <div class="tele-chip">
+      <div class="t-lbl"><span>Net Saved</span><span>VS PETROL</span></div>
+      <div class="t-val ${netCls}">${netSav}</div>
+    </div>
+  `;
+}
+
+function updateQuickAddButton(){
+  let fab=document.getElementById('quickAdd');
+  let lbl=document.getElementById('quickAddLabel');
+  if(tab==='garage' && garageSub==='system'){
+    fab.style.display='none';
+    return;
+  }
+  fab.style.display='inline-flex';
+  let labelMap={
+    cockpit:'Add reading',
+    drive:'Add reading',
+    energy: energySub==='fastag'?'Add toll':'Add charge',
+    garage: garageSub==='care'?'Add service':garageSub==='diary'?'Add diary':'Add expense'
+  };
+  lbl.textContent=labelMap[tab]||'Add entry';
+}
+
+function render(){
+  applyTheme();
+  let t=totals();
+  let topHeader=document.querySelector('header.top');
+  let isCockpit=(tab==='cockpit');
+  if(topHeader) topHeader.classList.toggle('compact',!isCockpit);
+  document.getElementById('carTitle').textContent='Tata Punch EV';
+  document.getElementById('carSub').textContent=state.settings.vehicle;
+  document.getElementById('regNo').textContent=state.settings.registration;
+  if(isCockpit){
+    renderTelemetryStrip(t);
+  }else{
+    document.getElementById('telemetryStrip').innerHTML='';
+  }
+
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+
+  let remCount=upcomingReminders(currentOdoKm()).length;
+  let gBtn=document.getElementById('tabGarageBtn');
+  if(gBtn){
+    let existingDot=gBtn.querySelector('.tab-alert-dot');
+    if(remCount>0 && !existingDot){
+      gBtn.insertAdjacentHTML('beforeend','<span class="tab-alert-dot" aria-label="Upcoming reminders"></span>');
+    }else if(remCount===0 && existingDot){
+      existingDot.remove();
+    }
+  }
+
+  let v=document.getElementById('view');
+  if(tab==='cockpit') v.innerHTML=cockpitView();
+  else if(tab==='drive') v.innerHTML=driveView();
+  else if(tab==='energy') v.innerHTML=energyHubView();
+  else v.innerHTML=garageHubView();
+
+  updateQuickAddButton();
+
+  if(document.getElementById('modal').classList.contains('show') && modalListState.key && listRegistry[modalListState.key]){
+    renderFullListModalBody();
+  }
+  setupSectionSpy();
+}
+
+function dashboardYears(){let months=Object.keys(distanceByMonth().out).sort();return [...new Set(months.map(x=>x.slice(0,4)))].sort().reverse()}
+function dashboardMonthsForYear(y){if(!y||y==='Lifetime')return [];let months=Object.keys(distanceByMonth().out).sort();return months.filter(m=>m.startsWith(y+'-')).reverse()}
+function monthYearLabel(m){if(!m||!/^\d{4}-\d{2}$/.test(m))return m||'';let d=new Date(m+'-02T00:00:00');return d.toLocaleDateString('en-IN',{month:'short',year:'numeric'})}
+function periodLabel(y,m){if(!y||y==='Lifetime')return 'Lifetime';if(m)return monthYearLabel(m);return y}
+function periodMatch(date,y,m){if(!date)return false;if(!y||y==='Lifetime')return true;if(m)return date.slice(0,7)===m;return date.slice(0,4)===y}
+function setDashYear(y){dashYear=y||'Lifetime';dashMonth='';render()}
+function setDashMonth(m){dashMonth=m||'';render()}
+
+function anomalyAlertBanner(anomalies){
+  if(!anomalies||!anomalies.length)return '';
+  return `<div class="alert-box"><strong>⚠ Odometer &amp; Anomaly Alerts (${anomalies.length})</strong><ul>${anomalies.map(a=>`<li>${esc(a.msg)}</li>`).join('')}</ul></div>`;
+}
+
+function cockpitView(){
+  let s=state.settings,dbm=distanceByMonth(),months=dbm.out,allMonths=Object.keys(months).sort();
+  let years=dashboardYears();if(dashYear!=='Lifetime'&&!years.includes(dashYear)){dashYear='Lifetime';dashMonth=''}
+  let yearMonths=dashboardMonthsForYear(dashYear);if(dashMonth&&!yearMonths.includes(dashMonth))dashMonth='';
+  let selectedMonths=allMonths.filter(m=>dashYear==='Lifetime'||(dashMonth?m===dashMonth:m.startsWith(dashYear+'-')));
+  let distance=selectedMonths.reduce((a,m)=>a+num(months[m]),0);
+  let charges=state.charges.filter(x=>periodMatch(x.date,dashYear,dashMonth));
+  let energy=charges.reduce((a,x)=>a+num(x.kwh),0),spend=charges.reduce((a,x)=>a+num(x.cost),0);
+  let petrol=selectedMonths.reduce((a,m)=>a+monthPetrolCostAvoided(m,months[m]),0);
+  let saving=petrol-spend;
+
+  let allDistance=allMonths.reduce((a,m)=>a+num(months[m]),0);
+  let allSpend=state.charges.reduce((a,x)=>a+num(x.cost),0);
+  let allPetrol=allMonths.reduce((a,m)=>a+monthPetrolCostAvoided(m,months[m]),0);
+  let allSaving=allPetrol-allSpend;
+
+  let costKm=distance?spend/distance:0,eff=energy?distance/energy:0;
+  let byKind={};charges.forEach(x=>{let k=x.kind||'Unspecified';byKind[k]??={cost:0,kwh:0,count:0};byKind[k].cost+=num(x.cost);byKind[k].kwh+=num(x.kwh);byKind[k].count++});
+  let catRows=Object.entries(byKind).sort((a,b)=>b[1].cost-a[1].cost),maxCat=Math.max(1,...catRows.map(x=>x[1].cost));
+  const chargePalette={'Home':'#0284c7','Home Solar':'#eab308','Office Solar':'#10b981','Public AC':'#8b5cf6','Public DC':'#ec4899','Unspecified':'#94a3b8'};
+
+  let energyTotal=catRows.reduce((a,[,v])=>a+v.kwh,0),costTotal=catRows.reduce((a,[,v])=>a+v.cost,0);
+  let metricTotal=donutMetric==='cost'?costTotal:energyTotal;
+  let cursor=0;
+  let activeCats=catRows.filter(([,v])=>(donutMetric==='cost'?v.cost:v.kwh)>0);
+  let donutStops=activeCats.map(([k,v])=>{
+    let val=donutMetric==='cost'?v.cost:v.kwh;
+    let start=cursor;
+    cursor+=val/Math.max(0.0001,metricTotal)*100;
+    return `${chargePalette[k]||'#94a3b8'} ${start.toFixed(2)}% ${cursor.toFixed(2)}%`;
+  }).join(',');
+
+  let donutTipText=selectedTooltip['donut']||'Tap a charging source below to inspect energy, spend, sessions, and share.';
+  let donut=metricTotal>0?
+    `<div class="chart-tooltip"><div><strong>Charging Mix (${donutMetric==='cost'?'Spend ₹':'Energy kWh'})</strong><br><span>${esc(donutTipText)}</span></div><span class="pill">${activeCats.length} types</span></div>
+    <div class="donutrow">
+      <div class="donut" style="background:conic-gradient(${donutStops})">
+        <div class="donutcenter"><b>${donutMetric==='cost'?money(costTotal):dec(energyTotal)}</b><small>${donutMetric==='cost'?'Total Spend':'kWh'}</small></div>
+      </div>
+      <div class="donutlegend">${activeCats.map(([k,v])=>{
+        let val=donutMetric==='cost'?v.cost:v.kwh;
+        let pct=(val/metricTotal*100).toFixed(1);
+        let tip=`${k}: ${dec(v.kwh)} kWh (${energyTotal?(v.kwh/energyTotal*100).toFixed(1):'0.0'}%) · ${money(v.cost)} (${costTotal?(v.cost/costTotal*100).toFixed(1):'0.0'}%) · ${v.count} session${v.count===1?'':'s'}`;
+        return `<div class="legenditem ${selectedTooltip['donut']===tip?'active':''}" data-tip-key="donut" data-tip-text="${esc(tip)}">
+          <span class="swatch" style="background:${chargePalette[k]||'#94a3b8'}"></span>
+          <span class="legendname">${esc(k)}</span>
+          <b>${pct}%</b>
+          <small>${dec(v.kwh)} kWh · ${money(v.cost)} · ${v.count} sess.</small>
+        </div>`;
+      }).join('')}</div>
+    </div>`:'<div class="empty">Add charging sessions to see the charging mix.</div>';
+
+  let donutToggle=`<div class="actions"><button class="btn small ${donutMetric==='kwh'?'secondary active-toggle':'secondary'}" onclick="setDonutMetric('kwh')">Energy (kWh)</button><button class="btn small ${donutMetric==='cost'?'secondary active-toggle':'secondary'}" onclick="setDonutMetric('cost')">Spend (₹)</button></div>`;
+
+  let petrolLitres=distance/Math.max(0.01,num(s.petrolMileage));
+  let petrolCO2=petrolLitres*2.31;
+  let gridKwh=charges.filter(x=>!['Home Solar','Office Solar'].includes(x.kind)).reduce((a,x)=>a+num(x.kwh),0);
+  let gridFactor=num(s.gridCo2Factor??0.716);
+  let electricityCO2=gridKwh*gridFactor;
+  let netCO2=petrolCO2-electricityCO2;
+  let treeYears=Math.max(0,netCO2)/22;
+
+  let renewableKwh=charges.filter(x=>['Home Solar','Office Solar'].includes(x.kind)).reduce((a,x)=>a+num(x.kwh),0);
+  let renewablePct=energy>0?(renewableKwh/energy)*100:0;
+  let envPanel=`<div class="grid cols-3">${stat('PETROL SAVED',dec(petrolLitres)+' L','Estimated vs '+s.petrolMileage+' km/L','green')}${stat('PETROL CO₂ AVOIDED',dec(petrolCO2)+' kg','Tailpipe emissions avoided')}${stat('EV ELECTRICITY CO₂',dec(electricityCO2)+' kg',dec(gridKwh)+' grid kWh × '+dec(gridFactor)+' kg/kWh')}${stat('NET CO₂ SAVED',dec(netCO2)+' kg',netCO2>=0?'Estimated net reduction':'Estimated emissions increase',netCO2>=0?'green':'amber')}${stat('TREE EQUIVALENT',dec(treeYears)+' tree-years','Approx. 22 kg CO₂/tree/yr')}${stat('RENEWABLE CHARGE',dec(renewablePct)+'% ('+dec(renewableKwh)+' kWh)','Home Solar & Office Solar share',renewableKwh>0?'green':'')}</div><details class="info-note"><summary>ⓘ Methodology &amp; emission assumptions</summary>Renewable charge combines Home Solar and Office Solar units as a share of total energy logged (${dec(renewableKwh)} of ${dec(energy)} kWh). Emissions use 2.31 kg CO₂ per litre of petrol, your configured grid factor (${dec(gridFactor)} kg/kWh), and 22 kg CO₂ per tree-year. Indicative operational comparison only.</details>`;
+
+  let kmHorizon=graphHorizon.kmBar||'6m';
+  let kmSeries=buildHorizonSeries(selectedMonths,m=>{
+    let km=num(months[m]);
+    let pPrice=getPetrolPriceForMonth(m);
+    let pAvoided=monthPetrolCostAvoided(m,km);
+    let cSpend=state.charges.filter(x=>(x.date||'').slice(0,7)===m).reduce((a,x)=>a+num(x.cost),0);
+    return {m,km,pPrice,pAvoided,cSpend,netM:pAvoided-cSpend};
+  },kmHorizon).map(b=>{
+    let km=b.items.reduce((a,x)=>a+x.km,0);
+    let pAvoided=b.items.reduce((a,x)=>a+x.pAvoided,0);
+    let cSpend=b.items.reduce((a,x)=>a+x.cSpend,0);
+    let netM=pAvoided-cSpend;
+    let tip=b.isYearly
+      ?`${b.label} (${b.items.length} mo): ${dec(km)} km · Petrol avoided ${money(pAvoided)} · Charging ${money(cSpend)} · Net saving ${money(netM)}`
+      :`${b.label}: ${dec(km)} km · Petrol ${money(b.items[0].pPrice)}/L · Avoided ${money(pAvoided)} · Net saving ${money(netM)}`;
+    return {label:b.label,km,isYearly:b.isYearly,tip};
+  });
+
+  let maxKm=Math.max(1,...kmSeries.map(x=>x.km));
+  let kmTip=selectedTooltip['kmBar']||'Tap any bar to view distance, petrol avoided, charging spend, and net savings.';
+  let kmGridCls=kmSeries.length>12?'span-scroll':(kmSeries.length>6?'span-12':'');
+  let chart=kmSeries.length?
+    `<div class="chart-tooltip"><div><strong>${kmHorizon==='yearly'?'Yearly':'Monthly'} Distance &amp; Savings</strong><br><span>${esc(kmTip)}</span></div><span class="pill">${kmSeries.length} ${kmHorizon==='yearly'?'yr':'mo'}</span></div>
+    <div class="chart chartgrid ${kmGridCls} ${kmHorizon==='yearly'?'yearly-bars':''}">${kmSeries.map(b=>{
+      return `<div class="colbar ${selectedTooltip['kmBar']===b.tip?'selected':''}" data-tip-key="kmBar" data-tip-text="${esc(b.tip)}">
+        <i style="height:${Math.max(4,b.km/maxKm*78)}px"></i>
+        <small>${esc(b.label)}</small>
+        <small>${Math.round(b.km).toLocaleString('en-IN')} km</small>
+      </div>`;
+    }).join('')}</div>`:'<div class="empty">Add odometer readings to see monthly distance.</div>';
+
+  let fmtDelta=(cur,prev,suffix='',invertColor=false)=>{
+    if(prev===null||prev===undefined||!Number.isFinite(prev)||prev===0)return `<span class="muted">No prior year</span>`;
+    let diff=cur-prev;
+    let pct=(diff/Math.abs(prev))*100;
+    let sign=diff>0?'+':'';
+    let favorable=invertColor?(diff<=0):(diff>=0);
+    let cls=favorable?'green':'amber';
+    return `<span class="${cls}"><b>${sign}${suffix==='₹'?money(diff):dec(diff)+suffix}</b> (${sign}${dec(pct)}%)</span>`;
+  };
+
+  let yearlySummaryRows=years.length?years.map((y,idx)=>{
+    let yrMonths=allMonths.filter(m=>m.startsWith(y+'-'));
+    let yrKm=yrMonths.reduce((a,m)=>a+num(months[m]),0);
+    let yrSpend=state.charges.filter(x=>(x.date||'').startsWith(y+'-')).reduce((a,x)=>a+num(x.cost),0);
+    let yrPetrol=yrMonths.reduce((a,m)=>a+monthPetrolCostAvoided(m,months[m]),0);
+    let yrNet=yrPetrol-yrSpend;
+
+    let prevY=years[idx+1];
+    let yoyHtml='';
+    if(prevY){
+      let pMonths=allMonths.filter(m=>m.startsWith(prevY+'-'));
+      let pKm=pMonths.reduce((a,m)=>a+num(months[m]),0);
+      let pSpend=state.charges.filter(x=>(x.date||'').startsWith(prevY+'-')).reduce((a,x)=>a+num(x.cost),0);
+      let pPetrol=pMonths.reduce((a,m)=>a+monthPetrolCostAvoided(m,months[m]),0);
+      let pNet=pPetrol-pSpend;
+      yoyHtml=`<div class="muted" style="font-size:11px;margin-top:4px;line-height:1.45">
+        YoY vs ${esc(prevY)}: Dist ${fmtDelta(yrKm,pKm,' km')} · Charging ${fmtDelta(yrSpend,pSpend,'₹',true)} · Net ${fmtDelta(yrNet,pNet,'₹')}
+      </div>`;
+    }else{
+      yoyHtml=`<div class="muted" style="font-size:11px;margin-top:4px">YoY baseline year — comparison appears once a subsequent year is logged</div>`;
+    }
+
+    return `<div class="metricrow">
+      <div style="flex:1">
+        <b>${esc(y)}</b>
+        <div class="muted" style="font-size:11.5px;margin-top:2px">${dec(yrKm)} km · Charging ${money(yrSpend)}</div>
+        ${yoyHtml}
+      </div>
+      <div style="text-align:right">
+        <b class="${yrNet>=0?'green':'amber'}">${money(yrNet)}</b>
+        <div class="muted" style="font-size:10.5px">Net saving</div>
+      </div>
+    </div>`;
+  }).join(''):'';
+
+  let zero=charges.filter(x=>num(x.kwh)>0&&num(x.cost)===0).length;
+  let monthlySavingsAll=[...selectedMonths].reverse().map(m=>{
+    let km=num(months[m]);
+    let cs=state.charges.filter(x=>(x.date||'').slice(0,7)===m).reduce((a,x)=>a+num(x.cost),0);
+    let pPrice=getPetrolPriceForMonth(m);
+    let pAvoided=monthPetrolCostAvoided(m,km);
+    return {m,km,pPrice,pAvoided,cs,net:pAvoided-cs};
+  });
+
+  let yearlySavingsAll=[...years].map(y=>{
+    let yrMs=allMonths.filter(m=>m.startsWith(y+'-'));
+    let km=yrMs.reduce((a,m)=>a+num(months[m]),0);
+    let cs=state.charges.filter(x=>(x.date||'').startsWith(y+'-')).reduce((a,x)=>a+num(x.cost),0);
+    let pAvoided=yrMs.reduce((a,m)=>a+monthPetrolCostAvoided(m,months[m]),0);
+    return {y,monthCount:yrMs.length,km,pAvoided,cs,net:pAvoided-cs};
+  });
+
+  let savingsToggle=`<div class="actions"><button class="btn small ${savingsListMode==='monthly'?'secondary active-toggle':'secondary'}" type="button" onclick="setSavingsListMode('monthly')">Monthly (${monthlySavingsAll.length})</button><button class="btn small ${savingsListMode==='yearly'?'secondary active-toggle':'secondary'}" type="button" onclick="setSavingsListMode('yearly')">Yearly (${yearlySavingsAll.length})</button></div>`;
+
+  let savingsRows=savingsListMode==='yearly'
+    ? renderListItems('monthlySavingsList',yearlySavingsAll,x=>`<div class="metricrow"><div><span><b>${esc(x.y)}</b> <span class="tag">${x.monthCount} mo</span></span><div class="muted" style="font-size:11px;margin-top:2px">${dec(x.km)} km · Petrol avoided ${money(x.pAvoided)} · Charging ${money(x.cs)}</div></div><b class="${x.net>=0?'green':'amber'}">${money(x.net)}</b></div>`,'Yearly savings will appear after odometer and charging entries.','Yearly net savings','y')
+    : renderListItems('monthlySavingsList',monthlySavingsAll,x=>`<div class="metricrow"><div><span><b>${monthYearLabel(x.m)}</b></span><div class="muted" style="font-size:11px;margin-top:2px">${dec(x.km)} km · Petrol @ ${money(x.pPrice)}/L · Charging ${money(x.cs)}</div></div><b class="${x.net>=0?'green':'amber'}">${money(x.net)}</b></div>`,'Monthly savings will appear after odometer and charging entries.','Monthly net savings','m');
+
+  let pLabel=periodLabel(dashYear,dashMonth);
+  let activePetrolHint=dashMonth?`Petrol @ ${money(getPetrolPriceForMonth(dashMonth))}/L · ${s.petrolMileage} km/L`:`Month-specific rates · ${s.petrolMileage} km/L`;
+
+  let curOdoKm=currentOdoKm();
+  return `${anomalyAlertBanner(dbm.anomalies)}${upcomingRemindersBanner(curOdoKm)}
+  <div class="sectionhead">
+    <div><h2>Cockpit overview</h2><div class="muted" style="font-size:12px;margin-top:2px">${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div></div>
+    <div class="dashfilter">
+      <select aria-label="Dashboard year" onchange="setDashYear(this.value)"><option value="Lifetime" ${dashYear==='Lifetime'?'selected':''}>Lifetime</option>${years.map(y=>`<option value="${esc(y)}" ${y===dashYear?'selected':''}>${esc(y)}</option>`).join('')}</select>
+      ${dashYear!=='Lifetime'?`<select aria-label="Dashboard month" onchange="setDashMonth(this.value)"><option value="" ${!dashMonth?'selected':''}>All months</option>${yearMonths.map(m=>`<option value="${esc(m)}" ${m===dashMonth?'selected':''}>${esc(monthYearLabel(m))}</option>`).join('')}</select>`:''}
+    </div>
+  </div>
+  <div class="grid">
+    ${stat('DISTANCE IN PERIOD',dec(distance)+' km',pLabel,'blue')}
+    ${stat('CHARGING SPEND',money(spend),charges.length+' sessions')}
+    ${stat('CHARGING COST / KM',distance?money(costKm)+'/km':'—','Charging spend ÷ distance')}
+    ${stat('PETROL COST AVOIDED',money(petrol),activePetrolHint)}
+    ${stat('NET OPERATING SAVING',money(saving),'Petrol avoided less charging',saving>=0?'green':'amber')}
+    ${stat('ENERGY LOGGED',dec(energy)+' kWh',eff?dec(eff)+' km/kWh · preliminary':'No efficiency estimate')}
+    ${stat('CUMULATIVE SAVING',money(allSaving),'Lifetime month-by-month saving',allSaving>=0?'green':'amber')}
+    ${stat('TOTAL DISTANCE',dec(allDistance)+' km','Since first odometer entry')}
+  </div>
+  ${panel('Distance &amp; savings trend',chart,graphHorizonButtons('kmBar'))}
+  ${yearlySummaryRows?panel('Year-over-year (YoY) comparison',`<div class="list">${yearlySummaryRows}</div>`):''}
+  ${panel('Charging type split',donut,donutToggle)}
+  ${panel('Environmental benefits',envPanel)}
+  ${panel('Charging spend by type',catRows.length?catRows.map(([k,v])=>`<div class="metricrow"><div style="flex:1"><b>${esc(k)}</b><div class="muted" style="font-size:11.5px;margin-top:3px">${dec(v.kwh)} kWh · ${v.count} session${v.count===1?'':'s'}</div><div class="meter"><i style="width:${v.cost/maxCat*100}%"></i></div></div><b>${money(v.cost)}</b></div>`).join(''):'<div class="empty">No charging sessions in this period.</div>')}
+  ${panel(savingsListMode==='yearly'?'Yearly net savings':'Monthly net savings',savingsRows,savingsToggle)}
+  ${(()=>{
+    let priceDiff=Math.max(1,num(s.petrolPriceDiff??200000));
+    let diffRoiPct=(allSaving/priceDiff)*100;
+    let remainingPremium=Math.max(0,priceDiff-allSaving);
+    let surplusOverDiff=Math.max(0,allSaving-priceDiff);
+    let totalPriceRoiPct=(allSaving/Math.max(1,num(s.purchasePrice)))*100;
+    return panel('ROI against Petrol Punch &amp; EV purchase price',
+      `<div class="tableline"><span>EV price premium over Petrol Punch</span><b>${money(priceDiff)}</b></div>
+      <div class="tableline"><span>Lifetime estimated net operating savings</span><b class="${allSaving>=0?'green':'amber'}">${money(allSaving)}</b></div>
+      <div class="tableline"><span><b>Price-premium ROI recovered</b></span><b class="${diffRoiPct>=100?'green':'blue'}">${dec(diffRoiPct)}%</b></div>
+      <div class="bar"><span style="width:${Math.min(100,Math.max(0,allSaving)/priceDiff*100)}%"></span></div>
+      <div class="hint" style="margin-top:10px;font-size:12px">${allSaving>=priceDiff
+        ? `₹2,00,000 / configured price premium fully recovered with <b>${money(surplusOverDiff)}</b> net surplus beyond payback.`
+        : `<b>${money(remainingPremium)}</b> remaining to recover the ${money(priceDiff)} price difference over Petrol Punch.`
+      }</div>
+      <details class="info-note" style="margin-top:12px"><summary>ⓘ Full EV purchase price comparison (${money(s.purchasePrice)})</summary>
+        <div class="tableline"><span>Configured EV purchase price</span><b>${money(s.purchasePrice)}</b></div>
+        <div class="tableline"><span>Operating savings as % of full EV price</span><b>${dec(totalPriceRoiPct)}%</b></div>
+      </details>`);
+  })()}
+  ${panel('Shareable monthly summary',`
+    <div class="actions" style="margin-bottom:10px">
+      <select id="shareMonthSelect" aria-label="Select month for summary" style="border:1px solid var(--input-border);border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:600;background:var(--input-bg);color:var(--ink)" onchange="copyMonthlySummary(this.value)">
+        ${[...allMonths].reverse().map(m=>`<option value="${esc(m)}">${esc(monthYearLabel(m))}</option>`).join('')}
+      </select>
+      <button class="btn small" type="button" onclick="copyMonthlySummary(document.getElementById('shareMonthSelect').value)">Copy summary</button>
+      <span id="copySummaryStatus" class="muted" style="font-size:12px"></span>
+    </div>
+    <div class="share-box" id="shareSummaryBox">${esc(buildMonthlySummaryText(allMonths[allMonths.length-1]||''))}</div>
+  `)}
+  ${panel('Recent activity',recentItems())}
+  <details class="info-note"><summary>ⓘ Calculation &amp; audit notes</summary>Each month's petrol cost avoided uses that month's recorded petrol price (falling back to the latest earlier month or default price in Garage → Settings). Net operating savings = month petrol avoided − logged charging spend. ${dbm.invalid?'Warning: '+dbm.invalid+' lower odometer reading(s) were ignored in distance totals. ':''}${zero?`There are ${zero} charging session(s) with energy but ₹0 cost; confirm they were complimentary or update the charges. `:''}Efficiency shown here is preliminary and is not a battery State of Health measurement.</details>`;
+}
+
+function recentItems(){
+  let a=[
+    ...state.odo.map(x=>({...x,_type:'Odometer',_date:x.date,_desc:`Odometer · ${dec(x.km)} km`})),
+    ...state.charges.map(x=>({...x,_type:'Charging',_date:x.date,_desc:`${x.kind} · ${dec(x.kwh)} kWh`})),
+    ...state.expenses.map(x=>({...x,_type:'Expense',_date:x.date,_desc:x.event}))
+  ].sort((a,b)=>b._date.localeCompare(a._date));
+  return renderListItems('recentItems',a,x=>`<div class="item"><div><strong>${esc(x._desc)}</strong><small>${x._date} · ${x._type}</small></div><div class="amount">${x._type==='Expense'?money(x.amount):x._type==='Charging'?money(x.cost):''}</div></div>`,'No activity yet.','Recent activity','_date');
+}
+
+function batteryAnalytics(){
+  let t=totals(), rows=sorted(state.odo).filter(x=>x.soc!==''&&x.soc!==undefined&&x.soc!==null), ranges=rows.filter(x=>num(x.range)>0&&num(x.soc)>0), soh=rows.filter(x=>num(x.soh)>0&&num(x.soh)<=100), latest=rows[0],latestRange=ranges[0],latestSoh=soh[0];
+  let fullRange=latestRange?num(latestRange.range)/(num(latestRange.soc)/100):0;
+
+  let effHorizon=graphHorizon.effBar||'6m';
+  let allEffMonths=Object.keys(distanceByMonth().out).sort();
+  let effSeries=buildHorizonSeries(allEffMonths,m=>{
+    let km=num(distanceByMonth().out[m]);
+    let kwh=state.charges.filter(c=>(c.date||'').slice(0,7)===m).reduce((a,c)=>a+num(c.kwh),0);
+    return {m,km,kwh};
+  },effHorizon).map(b=>{
+    let km=b.items.reduce((a,x)=>a+x.km,0);
+    let kwh=b.items.reduce((a,x)=>a+x.kwh,0);
+    let eff=kwh?km/kwh:0;
+    let tip=b.isYearly
+      ?`${b.label} (${b.items.length} mo): ${eff?dec(eff)+' km/kWh':'—'} (${dec(km)} km ÷ ${dec(kwh)} kWh)`
+      :`${b.label}: ${eff?dec(eff)+' km/kWh':'—'} (${dec(km)} km ÷ ${dec(kwh)} kWh)`;
+    return {label:b.label,eff,isYearly:b.isYearly,tip};
+  });
+
+  let maxEff=Math.max(1,...effSeries.map(x=>x.eff));
+  let effTip=selectedTooltip['effBar']||'Tap any bar to inspect distance, energy logged, and km/kWh.';
+  let effGridCls=effSeries.length>12?'span-scroll':(effSeries.length>6?'span-12':'');
+  let efficiencyChart=effSeries.length?
+    `<div class="chart-tooltip"><div><strong>${effHorizon==='yearly'?'Yearly':'Monthly'} Efficiency Trend</strong><br><span>${esc(effTip)}</span></div><span class="pill">km/kWh</span></div>
+    <div class="chart chartgrid eff-bars ${effGridCls} ${effHorizon==='yearly'?'yearly-bars':''}">${effSeries.map(x=>{
+      return `<div class="colbar ${selectedTooltip['effBar']===x.tip?'selected':''}" data-tip-key="effBar" data-tip-text="${esc(x.tip)}">
+        <i style="height:${Math.max(3,Math.round(x.eff/maxEff*76))}px"></i>
+        <small>${esc(x.label)}</small>
+        <small>${x.eff?dec(x.eff):'—'}</small>
+      </div>`;
+    }).join('')}</div><div class="muted" style="font-size:11.5px;margin-top:8px">Indicative km/kWh · ${effHorizon==='yearly'?'yearly':'monthly'} distance ÷ charging energy logged in period</div>`:
+    '<div class="empty">Add odometer and charging records to build an efficiency trend.</div>';
+
+  let history=renderListItems(
+    'batteryHistory',
+    rows,
+    x=>`<div class="item"><div><strong>${dec(x.soc)}% SOC · ${dec(x.km)} km</strong><small>${x.date}${num(x.range)>0?' · Displayed range '+dec(x.range)+' km':''}${num(x.soh)>0?' · Diagnostic SOH '+dec(x.soh)+'%':''}${x.note?' · '+esc(x.note):''}</small></div><div class="actions"><button class="btn secondary small" onclick="editEntry('odo','${x.id}')">Edit</button></div></div>`,
+    'No battery observations yet. Add an odometer reading with battery percentage.',
+    'Battery observation history',
+    'date'
+  );
+
+  return `${panel('Battery performance snapshot',`<div class="grid">${stat('LATEST BATTERY LEVEL',latest?dec(latest.soc)+'%':'—',latest?latest.date:'Add SOC with a reading','blue')}${stat('OBSERVED EFFICIENCY',t.eff?dec(t.eff)+' km/kWh':'—','Lifetime distance ÷ logged energy','green')}${stat('EST. FULL-CHARGE RANGE',fullRange?dec(fullRange)+' km':'—',latestRange?'Projected from range at '+dec(latestRange.soc)+'% SOC':'Enter displayed range with reading')}${stat('DIAGNOSTIC BATTERY SOH',latestSoh?dec(latestSoh.soh)+'%':'Not recorded',latestSoh?'Manually entered diagnostic reading':'Only if reported by service tool')}</div><details class="info-note"><summary>ⓘ About range &amp; SOH estimates</summary>This tracker cannot directly measure battery State of Health. The full-charge range is a simple projection from the car's displayed remaining range and SOC, not a battery-capacity test. It varies with driving style, AC use, weather and recent consumption.</details>`)}`+
+  `${panel('Efficiency trend',efficiencyChart,graphHorizonButtons('effBar'))}`+
+  `${panel('Battery observation history',`<div class="actions" style="margin-bottom:10px"><button class="btn small" onclick="appForm('odo')">＋ Add battery / odometer observation</button></div>${history}`)}`;
+}
+
+function driveView(){
+  let t=totals(),dbm=distanceByMonth();
+  let curOdoKm=currentOdoKm();
+  return `${anomalyAlertBanner(dbm.anomalies)}${upcomingRemindersBanner(curOdoKm)}
+  <div class="sectionhead"><div><h2>Drive &amp; battery telemetry</h2><div class="muted" style="font-size:12px">Odometer logs, range projection &amp; efficiency</div></div><button class="btn small" onclick="appForm('odo')">＋ Reading</button></div>
+  <div class="grid">${stat('CURRENT ODOMETER',t.latest?dec(t.latest.km)+' km':'—','Latest reading','blue')}${stat('TOTAL DISTANCE',dec(t.distance)+' km','Since first recorded reading')}${stat('READINGS',state.odo.length,'Odometer entries')}${stat('AVERAGE MONTHLY RUN',state.odo.length>1?dec(t.distance/Math.max(1,new Set(state.odo.map(x=>x.date.slice(0,7))).size))+' km':'—','Approximate')}</div>
+  ${batteryAnalytics()}
+  ${panel('Odometer history',renderListItems('odoHistory',sorted(state.odo),x=>`<div class="item"><div><strong>${dec(x.km)} km <span class="tag">${x.soc!==''&&x.soc!==undefined&&x.soc!==null?dec(x.soc)+'% battery':'—% battery'}</span></strong><small>${x.date}${num(x.range)>0?' · Range '+dec(x.range)+' km':''}${num(x.soh)>0?' · SOH '+dec(x.soh)+'%':''}${x.note?' · '+esc(x.note):''}</small></div><div class="actions"><button class="btn secondary small" onclick="editEntry('odo','${x.id}')">Edit</button><button class="btn danger small" onclick="delEntry('odo','${x.id}')">×</button></div></div>`,'No odometer readings yet. Add your first reading.','Odometer history','date'))}
+  <details class="info-note"><summary>ⓘ Logging tips</summary>Enter a reading periodically (weekly or monthly). Monthly distance is calculated from consecutive readings; avoid entering a lower reading unless the odometer was reset. Record SOC and displayed range together for accurate projections.</details>`;
+}
+
+function energyHubView(){
+  let nav=`<div class="subnav-wrap"><div class="subnav" role="tablist">
+    <button type="button" class="${energySub==='charging'?'active':''}" onclick="setSubTab('energy','charging')">⚡ Charging &amp; Solar (${state.charges.length})</button>
+    <button type="button" class="${energySub==='fastag'?'active':''}" onclick="setSubTab('energy','fastag')">🛣️ FASTag &amp; Tolls (${state.tolls.length})</button>
+  </div></div>`;
+  return nav + (energySub==='fastag'?fastagPanel():chargingPanel());
+}
+
+function chargingPanel(){
+  let t=totals(), kinds=['Home','Home Solar','Office Solar','Public AC','Public DC'], by={};
+  kinds.forEach(k=>by[k]={kwh:0,cost:0,count:0,zero:0});
+  state.charges.forEach(x=>{let k=kinds.includes(x.kind)?x.kind:'Other';by[k]??={kwh:0,cost:0,count:0,zero:0};by[k].kwh+=num(x.kwh);by[k].cost+=num(x.cost);by[k].count++;if(num(x.kwh)>0&&num(x.cost)===0)by[k].zero++});
+  let rows=Object.entries(by).filter(([,v])=>v.count).sort((a,b)=>b[1].kwh-a[1].kwh),maxEnergy=Math.max(1,...rows.map(([,v])=>v.kwh));
+  let freeKwh=state.charges.filter(x=>num(x.kwh)>0&&num(x.cost)===0).reduce((a,x)=>a+num(x.kwh),0),paidKwh=state.charges.reduce((a,x)=>a+(num(x.cost)>0?num(x.kwh):0),0),zeroSessions=state.charges.filter(x=>num(x.kwh)>0&&num(x.cost)===0).length;
+  let monthly={};state.charges.forEach(x=>{let m=(x.date||'').slice(0,7);if(!m)return;monthly[m]??={kwh:0,cost:0,count:0};monthly[m].kwh+=num(x.kwh);monthly[m].cost+=num(x.cost);monthly[m].count++});
+
+  let chgHorizon=graphHorizon.chgBar||'6m';
+  let chgSeries=buildHorizonSeries(Object.keys(monthly),m=>monthly[m],chgHorizon).map(b=>{
+    let kwh=b.items.reduce((a,x)=>a+x.kwh,0);
+    let cost=b.items.reduce((a,x)=>a+x.cost,0);
+    let count=b.items.reduce((a,x)=>a+x.count,0);
+    let tip=b.isYearly
+      ?`${b.label} (${b.items.length} mo): ${dec(kwh)} kWh · ${money(cost)} · ${count} session${count===1?'':'s'}`
+      :`${b.label}: ${dec(kwh)} kWh · ${money(cost)} · ${count} session${count===1?'':'s'}`;
+    return {label:b.label,kwh,cost,isYearly:b.isYearly,tip};
+  });
+
+  let maxMonth=Math.max(1,...chgSeries.map(x=>x.kwh));
+  let chgTip=selectedTooltip['chgBar']||'Tap any bar to inspect total energy, spend, and session count.';
+  let chgGridCls=chgSeries.length>12?'span-scroll':(chgSeries.length>6?'span-12':'');
+  let monthlyChart=chgSeries.length?
+    `<div class="chart-tooltip"><div><strong>${chgHorizon==='yearly'?'Yearly':'Monthly'} Charging Breakdown</strong><br><span>${esc(chgTip)}</span></div><span class="pill">${chgSeries.length} ${chgHorizon==='yearly'?'yr':'mo'}</span></div>
+    <div class="chart chartgrid ${chgGridCls} ${chgHorizon==='yearly'?'yearly-bars':''}">${chgSeries.map(md=>{
+      return `<div class="colbar ${selectedTooltip['chgBar']===md.tip?'selected':''}" data-tip-key="chgBar" data-tip-text="${esc(md.tip)}">
+        <i style="height:${Math.max(4,md.kwh/maxMonth*78)}px"></i>
+        <small>${esc(md.label)}</small>
+        <small>${dec(md.kwh)} kWh</small>
+        <small>${money(md.cost)}</small>
+      </div>`;
+    }).join('')}</div>`:'<div class="empty">Monthly charging trends will appear as you add sessions.</div>';
+
+  let breakdown=rows.length?rows.map(([k,v])=>`<div class="metricrow"><div style="flex:1"><b>${esc(k)}</b><div class="muted" style="font-size:11.5px;margin-top:3px">${dec(v.kwh)} kWh · ${v.count} session${v.count===1?'':'s'} · ${v.kwh?money(v.cost/v.kwh)+'/kWh':'—'}${v.zero?' · '+v.zero+' zero-cost':''}</div><div class="meter"><i style="width:${v.kwh/maxEnergy*100}%"></i></div></div><b>${money(v.cost)}</b></div>`).join(''):'<div class="empty">No charging sessions yet.</div>';
+
+  return `<div class="sectionhead"><div><h2>Charging &amp; energy analytics</h2><div class="muted" style="font-size:12px">Solar, home &amp; public charging breakdown</div></div><button class="btn small" onclick="appForm('charge')">＋ Charging</button></div>
+  <div class="grid">${stat('TOTAL ENERGY',dec(t.energy)+' kWh','All logged sessions','blue')}${stat('TOTAL SPEND',money(t.chargeCost),'Including taxes/fees')}${stat('SESSIONS',state.charges.length,'Charging events')}${stat('BLENDED COST / UNIT',t.energy?money(t.chargeCost/t.energy)+'/kWh':'—','Total spend ÷ units')}${stat('ZERO-COST ENERGY',dec(freeKwh)+' kWh',zeroSessions+' sessions at ₹0','green')}${stat('PAID-ENERGY SESSIONS',dec(paidKwh)+' kWh','Energy with cost entered')}${stat('RECORDED EFFICIENCY',t.energy?dec(t.distance/t.energy)+' km/kWh':'—','Lifetime distance ÷ energy')}${stat('COST PER KM',t.distance?money(t.chargeCost/t.distance)+'/km':'—','Charging spend ÷ distance')}</div>
+  ${panel('Energy and cost by charging source',breakdown)}
+  ${panel('Charging trend',monthlyChart,graphHorizonButtons('chgBar'))}
+  ${panel('Charging history',renderListItems('chargeHistory',sorted(state.charges),x=>`<div class="item"><div><strong>${esc(x.kind)} · ${dec(x.kwh)} kWh</strong><small>${x.date} · ${esc(x.operator||'')} ${x.place?'· '+esc(x.place):''}<br>${x.start??'—'}% → ${x.end??'—'}% · ${x.tariff!==''&&x.tariff!==undefined?money(x.tariff)+'/kWh':'Tariff not entered'}</small><span class="tag ${['Home Solar','Office Solar'].includes(x.kind)?'green':''}">${esc(x.kind)}</span></div><div><div class="amount">${money(x.cost)}</div><div class="actions" style="margin-top:8px"><button class="btn secondary small" onclick="editEntry('charge','${x.id}')">Edit</button><button class="btn danger small" onclick="delEntry('charges','${x.id}')">×</button></div></div></div>`,'No charging sessions yet.','Charging history','date'))}
+  <details class="info-note"><summary>ⓘ How charging metrics are calculated</summary>Home Solar and Office Solar are separated from paid grid/public charging. Zero-cost energy is shown separately. If you want to value solar energy, set a Solar opportunity tariff in Garage → Settings.</details>`;
+}
+
+function fastagPanel(){
+  let recharges=state.fastag||[],tolls=state.tolls||[],passes=state.annualPasses||[];
+  let totalRecharge=recharges.reduce((a,x)=>a+num(x.amount),0),totalToll=tolls.reduce((a,x)=>a+num(x.paid??(x.passId?0:x.amount)),0),passSpend=passes.reduce((a,x)=>a+num(x.cost),0);
+  let years=[...new Set([...recharges.map(x=>(x.date||'').slice(0,4)),...tolls.map(x=>(x.date||'').slice(0,4)),...passes.map(x=>(x.startDate||'').slice(0,4))].filter(Boolean))].sort().reverse();
+  let months=[...new Set(tolls.map(x=>(x.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
+  let monthlyTollItems=months.map(m=>{
+    let rows=tolls.filter(x=>(x.date||'').startsWith(m));
+    let paid=rows.reduce((a,x)=>a+num(x.paid??(x.passId?0:x.amount)),0);
+    return {m,count:rows.length,paid};
+  });
+
+  return `<div class="sectionhead"><div><h2>FASTag &amp; highway tolls</h2><div class="muted" style="font-size:12px">Wallet top-ups, toll crossings &amp; annual pass ROI</div></div><div class="actions"><button class="btn small" onclick="appForm('toll')">＋ Toll</button><button class="btn secondary small" onclick="appForm('fastag')">＋ Recharge</button><button class="btn secondary small" onclick="appForm('annualPass')">＋ Pass</button></div></div>
+  <div class="grid">${stat('TOTAL RECHARGED',money(totalRecharge),'FASTag wallet top-ups','blue')}${stat('ACTUAL TOLL PAID',money(totalToll),'After annual-pass benefits')}${stat('ANNUAL PASS COST',money(passSpend),'Pass purchases recorded')}${stat('TOLL TRANSACTIONS',tolls.length,recharges.length+' wallet recharges')}</div>
+  ${panel('Annual pass tracker &amp; ROI',passes.length?passes.map(pass=>{let st=passStatus(pass),covered=validPassTolls(pass),benefit=covered.reduce((a,x)=>a+num(x.amount),0),cost=num(pass.cost),net=benefit-cost,avg=covered.length?benefit/covered.length:0,expiry=st.expiry;return `<div class="item"><div style="flex:1"><strong>${esc(pass.name||'FASTag Annual Pass')} · ${pass.startDate||'Start date not set'}</strong><small>Pass cost ${money(cost)} · ${esc(pass.limitType||'365 days')}</small><small>Validity: ${pass.startDate||'—'} to ${expiry||'—'} · ${st.used}/200 trips</small><small class="${st.expired||st.limit?'amber':'green'}">${st.expired?'365-day validity expired':st.limit?'200-trip limit reached':st.remaining+' trips remaining · '+expiryState(expiry)}</small><div class="tableline"><span>Estimated toll value covered</span><b>${money(benefit)}</b></div><div class="tableline"><span>Net benefit after pass cost</span><b class="${net>=0?'green':'amber'}">${money(net)}</b></div><div class="tableline"><span>ROI on pass cost</span><b>${cost?dec((net/cost)*100)+'%':'—'}</b></div><small>${avg?'Average recorded toll '+money(avg)+' · Break-even approx. '+Math.ceil(cost/avg)+' covered trips':'Record covered toll crossings to calculate break-even'}</small></div><div class="actions"><button class="btn secondary small" onclick="editEntry('annualPass','${pass.id}')">Edit</button><button class="btn danger small" onclick="delEntry('annualPasses','${pass.id}')">×</button></div></div>`}).join(''):'<div class="empty">No annual passes recorded. Add a pass to track its 365-day / 200-trip validity, benefit and ROI.</div>')}
+  ${panel('Year-wise toll expense summary',years.length?years.map(y=>{let yr=tolls.filter(x=>(x.date||'').startsWith(y)),re=recharges.filter(x=>(x.date||'').startsWith(y)),pc=passes.filter(x=>(x.startDate||'').startsWith(y)).reduce((a,x)=>a+num(x.cost),0),paid=yr.reduce((a,x)=>a+num(x.paid??(x.passId?0:x.amount)),0);return `<div class="tableline"><span><b>${y}</b><small style="display:block;color:var(--muted)">${yr.length} crossings · ${re.length} recharges</small></span><b style="text-align:right">${money(paid)} toll paid<br><small style="color:var(--muted);font-weight:500">${money(pc)} pass cost</small></b></div>`}).join(''):'<div class="empty">Year-wise summary appears after transactions are entered.</div>')}
+  ${panel('Monthly toll expense',renderListItems('monthlyTollList',monthlyTollItems,x=>`<div class="tableline"><span>${monthYearLabel(x.m)}<small style="display:block;color:var(--muted)">${x.count} crossings</small></span><b>${money(x.paid)}</b></div>`,'Monthly toll totals will appear after toll entries are added.','Monthly toll expense','m'))}
+  ${panel('Transaction history',`<div class="subheading">Toll crossings</div>${renderListItems('tollHistory',[...tolls].sort((a,b)=>(b.date||'').localeCompare(a.date||'')),x=>`<div class="item"><div><strong>${esc(x.plaza||'Toll crossing')} · ${money(x.amount)}</strong><small>${x.date} · ${x.passId?'Annual pass: '+esc((passes.find(p=>p.id===x.passId)||{}).name||'Pass used'):'Regular FASTag toll'}${x.note?' · '+esc(x.note):''}</small></div><div class="actions"><button class="btn secondary small" onclick="editEntry('toll','${x.id}')">Edit</button><button class="btn danger small" onclick="delEntry('tolls','${x.id}')">×</button></div></div>`,'No toll crossings recorded.','Toll crossings','date')}<div class="subheading" style="margin-top:16px">FASTag recharges</div>${renderListItems('rechargeHistory',[...recharges].sort((a,b)=>(b.date||'').localeCompare(a.date||'')),x=>`<div class="item"><div><strong>Recharge · ${money(x.amount)}</strong><small>${x.date} · Balance after recharge: ${money(x.balance)}${x.note?' · '+esc(x.note):''}</small></div><div class="actions"><button class="btn secondary small" onclick="editEntry('fastag','${x.id}')">Edit</button><button class="btn danger small" onclick="delEntry('fastag','${x.id}')">×</button></div></div>`,'No recharges recorded.','FASTag recharges','date')}`)}
+  <details class="info-note"><summary>ⓘ How FASTag &amp; pass accounting works</summary>Record the normal toll amount for every crossing. For a pass-covered crossing, select the relevant pass; the app counts one trip and treats the normal toll value as the estimated benefit. Wallet recharges are cash-flow records, not additional toll expenses.</details>`;
+}
+
+function garageHubView(){
+  let remCount=upcomingReminders(currentOdoKm()).length;
+  let nav=`<div class="subnav-wrap"><div class="subnav" role="tablist">
+    <button type="button" class="${garageSub==='vehicle'?'active':''}" onclick="setSubTab('garage','vehicle')">🚗 Vehicle Details</button>
+    <button type="button" class="${garageSub==='expenses'?'active':''}" onclick="setSubTab('garage','expenses')">₹ Expenses &amp; Fuel</button>
+    <button type="button" class="${garageSub==='care'?'active':''}" onclick="setSubTab('garage','care')">🛡️ Service &amp; Cover ${remCount>0?`<span class="badge-dot">${remCount}</span>`:''}</button>
+    <button type="button" class="${garageSub==='diary'?'active':''}" onclick="setSubTab('garage','diary')">📘 Diary</button>
+    <button type="button" class="${garageSub==='system'?'active':''}" onclick="setSubTab('garage','system')">⚙️ Settings</button>
+  </div></div>`;
+
+  if(garageSub==='vehicle') return nav + vehicleDetailsSubView();
+  if(garageSub==='expenses') return nav + expensesSubView();
+  if(garageSub==='care') return nav + careAndCoverSubView();
+  if(garageSub==='diary') return nav + diarySubView();
+  return nav + systemSubView();
+}
+
+function vehicleDetailsSubView(){
+  let vm = state.vehicleMaster || defaults.vehicleMaster;
+  return `<div class="sectionhead"><div><h2>Vehicle details &amp; master data</h2><div class="muted" style="font-size:12px">Registration, chassis/motor IDs, FASTag &amp; cost breakup</div></div><button class="btn small" type="button" onclick="appForm('vehicleMaster')">✎ Edit details</button></div>` +
+    vehicleMasterSection();
+}
+
+
+function vehicleMasterSection(){
+  let vm = state.vehicleMaster || defaults.vehicleMaster;
+  let vmRow = (lbl, val, mono=false, highlightCls='') =>
+    `<div class="master-cell"><span class="m-lbl">${esc(lbl)}</span><span class="m-val ${mono?'mono':''} ${highlightCls}">${esc(val||'—')}</span></div>`;
+
+  let identityGrid = `<div class="subheading">Vehicle &amp; registration particulars</div>
+    <div class="master-grid">
+      ${vmRow('Company', vm.company)}
+      ${vmRow('Make', vm.make)}
+      ${vmRow('Variant', vm.variant)}
+      ${vmRow('Fuel', vm.fuel)}
+      ${vmRow('Colour', vm.colour)}
+      ${vmRow('Car Number', vm.carNumber, true, 'blue')}
+      ${vmRow('Registration RTO', vm.regRto)}
+      ${vmRow('Registration Date', vm.regDate)}
+      ${vmRow('Date of Delivery', vm.deliveryDate)}
+      ${vmRow('Fitness Valid Upto', vm.fitnessUpto)}
+      ${vmRow('Chassis No', vm.chassisNo, true)}
+      ${vmRow('Motor No.', vm.motorNo, true)}
+      ${vmRow('Month & Year of Manufacture', vm.mfgMonthYear)}
+      ${vmRow('FASTag Issuing Bank', vm.fastagBank)}
+      ${vmRow('FASTag Number', vm.fastagNumber, true)}
+    </div>`;
+
+  let costBreakdown = `<div class="subheading" style="margin-top:16px">Vehicle cost breakup</div>
+    <div class="tableline"><span>Ex-Showroom price</span><b>${money(vm.exShowroom)}</b></div>
+    <div class="tableline"><span>Insurance</span><b>${money(vm.insuranceCost)}</b></div>
+    <div class="tableline"><span>Road Tax</span><b>${money(vm.roadTax)}</b></div>
+    <div class="tableline"><span>TCS</span><b>${money(vm.tcs)}</b></div>
+    <div class="tableline"><span>RTO Outstation</span><b>${money(vm.rtoOutstation)}</b></div>
+    <div class="tableline"><span>FASTag</span><b>${money(vm.fastagCost)}</b></div>
+    <div class="tableline"><span>Discount</span><b class="green">− ${money(vm.discount)}</b></div>
+    <div class="tableline"><span><b>Final Price</b></span><b class="blue" style="font-size:14.5px">${money(vm.finalPrice)}</b></div>`;
+
+  return panel('Vehicle details &amp; master data', identityGrid + costBreakdown, `<button class="btn secondary small" type="button" onclick="appForm('vehicleMaster')">Edit details</button>`);
+}
+
+function expensesSubView(){
+  let t=totals(),dbm=distanceByMonth(),months=dbm.out,by={};
+  state.expenses.forEach(x=>by[x.type]=(by[x.type]||0)+num(x.amount));
+  let purchasePaid=num(by.Purchase),nonPurchase=Object.entries(by).filter(([k])=>k!=='Purchase').reduce((a,[,v])=>a+v,0),serviceCost=state.services.filter(x=>x.status==='Completed').reduce((a,x)=>a+num(x.cost),0),ownershipOutlay=purchasePaid+nonPurchase+t.chargeCost+serviceCost;
+  let petrolAvoided=t.petrol,fuelSaving=petrolAvoided-t.chargeCost,km=t.distance;
+  let avgPetrolPerKm=km>0?petrolAvoided/km:(num(state.settings.petrolPrice)/Math.max(0.01,num(state.settings.petrolMileage)));
+  let paidVsPrice=purchasePaid-num(state.settings.purchasePrice),purchaseStatus=purchasePaid?`Recorded purchase payments ${purchasePaid>=num(state.settings.purchasePrice)?'meet or exceed':'are below'} the configured purchase price.`:'No purchase payments have been entered yet.';
+
+  let curM=currentMonthKey();
+  let allM=[...new Set([...allTrackedMonths(),curM])].sort().reverse();
+  let otherMonths=allM.filter(m=>m!==curM);
+  let petrolYears=[...new Set(otherMonths.map(m=>m.slice(0,4)))].sort().reverse();
+  if(petrolFilterYear!=='All'&&!petrolYears.includes(petrolFilterYear))petrolFilterYear='All';
+
+  let curPVal=getPetrolPriceForMonth(curM);
+  let curKm=num(months[curM]);
+  let curAvoided=monthPetrolCostAvoided(curM,curKm);
+  let curChg=state.charges.filter(x=>(x.date||'').slice(0,7)===curM).reduce((a,x)=>a+num(x.cost),0);
+  let curSav=curAvoided-curChg;
+
+  let currentMonthCard=`<div class="petrol-grid" style="grid-template-columns:minmax(220px,360px)">
+    <div class="petrol-card current-month">
+      <label for="mp_${esc(curM)}">Current Month · ${monthYearLabel(curM)} Petrol (₹/L)</label>
+      <input id="mp_${esc(curM)}" type="number" step="any" min="0" value="${esc(curPVal)}" onchange="setMonthPetrolPrice('${esc(curM)}',this.value)">
+      <small class="muted" style="font-size:11px">${dec(curKm)} km · Net sav: <b class="${curSav>=0?'green':'amber'}">${money(curSav)}</b></small>
+    </div>
+  </div>`;
+
+  let filteredOther=otherMonths.filter(m=>petrolFilterYear==='All'||m.startsWith(petrolFilterYear+'-'));
+  let archiveSection='';
+  if(otherMonths.length){
+    let archiveRows=filteredOther.map(m=>{
+      let pVal=getPetrolPriceForMonth(m);
+      let kmM=num(months[m]);
+      let avoidedM=monthPetrolCostAvoided(m,kmM);
+      let chgM=state.charges.filter(x=>(x.date||'').slice(0,7)===m).reduce((a,x)=>a+num(x.cost),0);
+      let savM=avoidedM-chgM;
+      return `<div class="petrol-archive-row">
+        <div>
+          <b>${monthYearLabel(m)}</b>
+          <span class="muted" style="font-size:11.5px;margin-left:8px">${dec(kmM)} km · Net sav: <b class="${savM>=0?'green':'amber'}">${money(savM)}</b></span>
+        </div>
+        <div class="petrol-archive-controls">
+          <span class="muted" style="font-size:11.5px">₹/L</span>
+          <input aria-label="${monthYearLabel(m)} petrol price" type="number" step="any" min="0" value="${esc(pVal)}" onchange="setMonthPetrolPrice('${esc(m)}',this.value)">
+        </div>
+      </div>`;
+    }).join('');
+
+    archiveSection=`<div class="petrol-archive-box">
+      <div class="actions" style="justify-content:space-between">
+        <button class="btn secondary small" type="button" onclick="togglePastPetrolMonths()">${showPastPetrolMonths?'Hide other months':'Show other months ('+otherMonths.length+')'}</button>
+        ${showPastPetrolMonths && petrolYears.length>1?`<select aria-label="Filter petrol months by year" style="border:1px solid var(--input-border);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:600;background:var(--input-bg);color:var(--ink)" onchange="setPetrolFilterYear(this.value)"><option value="All" ${petrolFilterYear==='All'?'selected':''}>All years</option>${petrolYears.map(y=>`<option value="${esc(y)}" ${petrolFilterYear===y?'selected':''}>${esc(y)}</option>`).join('')}</select>`:''}
+      </div>
+      ${showPastPetrolMonths?`<div style="margin-top:10px">${archiveRows||'<div class="empty">No months for selected year.</div>'}</div>`:''}
+    </div>`;
+  }
+
+  let pickMonthRow=`<div class="actions" style="margin-top:12px">
+    <label for="pickPetrolMonth" class="muted" style="font-size:12px;font-weight:600">Set rate for another month:</label>
+    <input id="pickPetrolMonth" type="month" value="${esc(curM)}" style="border:1px solid var(--input-border);border-radius:8px;padding:5px 9px;font-size:12.5px;background:var(--input-bg);color:var(--ink)" onchange="addOrFocusPetrolMonth(this.value)">
+  </div>`;
+
+  let monthlyPetrolEditor=currentMonthCard+pickMonthRow+archiveSection;
+
+  return `<div class="sectionhead"><div><h2>Expenses &amp; fuel comparison</h2><div class="muted" style="font-size:12px">Ownership outlay &amp; monthly petrol rates</div></div><button class="btn small" onclick="appForm('expense')">＋ Expense</button></div>
+  <div class="grid">
+    ${stat('PURCHASE PAYMENTS',money(purchasePaid),'Recorded instalments')}
+    ${stat('NON-PURCHASE EXPENSES',money(nonPurchase),'From expense entries')}
+    ${stat('CHARGING COST',money(t.chargeCost),'From charging log')}
+    ${stat('FUEL-ONLY SAVING',money(fuelSaving),'Month petrol rates less charging',fuelSaving>=0?'green':'amber')}
+  </div>
+  ${panel('Monthly petrol prices &amp; savings',
+    `<div class="muted" style="font-size:12.5px">Focus stays on the current month (${monthYearLabel(curM)}). Past or future months stay saved for multi-year history. Mileage: ${dec(state.settings.petrolMileage)} km/L.</div>
+    ${monthlyPetrolEditor}`)}
+  ${panel('Ownership cost snapshot',`<div class="tableline"><span>Configured on-road purchase price</span><b>${money(state.settings.purchasePrice)}</b></div><div class="tableline"><span>Purchase payments recorded</span><b>${money(purchasePaid)}</b></div><div class="tableline"><span>Difference (recorded less configured)</span><b class="${Math.abs(paidVsPrice)<1?'green':'amber'}">${money(paidVsPrice)}</b></div><div class="tableline"><span>Other recorded expenses</span><b>${money(nonPurchase)}</b></div><div class="tableline"><span>Charging expenditure</span><b>${money(t.chargeCost)}</b></div><div class="tableline"><span>Completed service costs</span><b>${money(serviceCost)}</b></div><div class="tableline"><span><b>Total recorded ownership outlay</b></span><b>${money(ownershipOutlay)}</b></div><details class="info-note"><summary>ⓘ Outlay calculation note</summary>${purchaseStatus} Total outlay is based only on entries recorded in this app. If a service bill is also entered under Expenses, it may be counted twice.</details>`)}
+  ${panel('Petrol vs EV: running-cost comparison',`<div class="tableline"><span>Distance covered</span><b>${dec(km)} km</b></div><div class="tableline"><span>Estimated petrol fuel cost avoided (month-by-month)</span><b>${money(petrolAvoided)}</b></div><div class="tableline"><span>EV charging cost recorded</span><b>${money(t.chargeCost)}</b></div><div class="tableline"><span><b>Estimated fuel-only saving</b></span><b class="${fuelSaving>=0?'green':'amber'}">${money(fuelSaving)}</b></div><div class="tableline"><span>Effective petrol equivalent cost per km</span><b>${money(avgPetrolPerKm)}/km</b></div><div class="tableline"><span>Actual EV charging cost per km</span><b>${km?money(t.chargeCost/km)+'/km':'—'}</b></div><div class="tableline"><span>Fuel-only saving per km</span><b>${km?money(fuelSaving/km)+'/km':'—'}</b></div>`)}
+  ${panel('Expense breakdown',Object.keys(by).length?Object.entries(by).map(([k,v])=>`<div class="tableline"><span>${esc(k)}</span><b>${money(v)}</b></div>`).join(''):'<div class="empty">No expenses logged.</div>')}
+  ${panel('All expense entries',renderListItems('expenseHistory',sorted(state.expenses),x=>`<div class="item"><div><strong>${esc(x.event)}</strong><small>${x.date} · ${esc(x.type)} · ${esc(x.mode||'')}</small>${x.note?`<small>${esc(x.note)}</small>`:''}</div><div><div class="amount">${money(x.amount)}</div><div class="actions" style="margin-top:8px"><button class="btn secondary small" onclick="editEntry('expense','${x.id}')">Edit</button><button class="btn danger small" onclick="delEntry('expenses','${x.id}')">×</button></div></div></div>`,'No expenses yet.','Expense history','date'))}`;
+}
+
+function expiryState(date){if(!date)return 'Date not set';let d=Math.ceil((new Date(date+'T23:59:59')-new Date())/86400000);return d<0?`Expired ${Math.abs(d)} days ago`:d===0?'Expires today':`Expires in ${d} days`}
+function expiryClass(date){if(!date)return 'amber';let d=Math.ceil((new Date(date+'T23:59:59')-new Date())/86400000);return d<0?'amber':d<=30?'amber':'green'}
+
+function validPassTolls(pass){let st=passStatusBase(pass);return (state.tolls||[]).filter(t=>t.passId===pass.id&&(t.date||'')>=(pass.startDate||'')&&(t.date||'')<=st.expiry).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,200)}
+function passStatusBase(pass){let start=pass.startDate||'';let expiry='';if(start){let d=new Date(start+'T12:00:00');d.setDate(d.getDate()+364);expiry=d.toISOString().slice(0,10)}return {expiry}}
+function passStatus(pass){let used=validPassTolls(pass).length;let expiry=passStatusBase(pass).expiry;let expired=expiry && today()>expiry;let limit=used>=200;return {used,expiry,expired,limit,remaining:Math.max(0,200-used)}}
+
+function careAndCoverSubView(){
+  let curOdoKm=currentOdoKm();
+  let ins=sorted(state.insurance||[],'to'),warr=sorted(state.warranties||[],'to'),parts=sorted(state.components||[],'to');
+  return `${upcomingRemindersBanner(curOdoKm)}
+  <div class="sectionhead"><div><h2>Service, insurance &amp; warranties</h2><div class="muted" style="font-size:12px">Maintenance schedule, renewals &amp; coverage</div></div></div>
+  ${panel('Service &amp; maintenance',`<div class="actions"><button class="btn small" onclick="appForm('service')">＋ Add service / reminder</button></div><div style="margin-top:12px">${renderListItems('serviceHistory',sorted(state.services,'dueDate'),x=>`<div class="item"><div><strong>${esc(x.name)}</strong><small>${x.status==='Completed'?'Completed '+x.date:'Due '+(x.dueDate||'date not set')+' · '+(x.dueKm?dec(x.dueKm)+' km'+(curOdoKm>0?' ('+(num(x.dueKm)-curOdoKm<=0?'odometer due':dec(num(x.dueKm)-curOdoKm)+' km left')+')':''):'km not set')}</small>${x.note?`<small>${esc(x.note)}</small>`:''}</div><div><div class="amount">${money(x.cost)}</div><div class="actions" style="margin-top:8px"><button class="btn secondary small" onclick="editEntry('service','${x.id}')">Edit</button><button class="btn danger small" onclick="delEntry('services','${x.id}')">×</button></div></div></div>`,'No service records.','Service & maintenance','dueDate')}</div>`)}
+  ${panel('Insurance &amp; renewals',`<div class="actions"><button class="btn small" onclick="appForm('insurance')">＋ Add policy</button></div><div style="margin-top:10px">${renderListItems('insuranceHistory',ins,x=>`<div class="item"><div><strong>${esc(x.provider||'Insurer')} · ${esc(x.type||'Policy')}</strong><small>${x.from||'Start date not set'} to ${x.to||'Expiry date not set'} · ${money(x.premium)} premium</small><small class="${expiryClass(x.to)}">${expiryState(x.to)}</small>${x.note?`<small>${esc(x.note)}</small>`:''}</div><div class="actions"><button class="btn secondary small" onclick="editEntry('insurance','${x.id}')">Edit</button><button class="btn danger small" onclick="delEntry('insurance','${x.id}')">×</button></div></div>`,'No insurance policies recorded.','Insurance & renewals','to')}</div>`)}
+  ${panel('Vehicle &amp; battery warranties',`<div class="actions"><button class="btn small" onclick="appForm('warranty')">＋ Add warranty</button></div><div style="margin-top:10px">${renderListItems('warrantyHistory',warr,x=>`<div class="item"><div><strong>${esc(x.name||'Warranty')}</strong><small>${esc(x.provider||'')} · ${x.from||'Start date not set'} to ${x.to||'End date not set'}</small><small class="${expiryClass(x.to)}">${expiryState(x.to)}${x.km?` · ${dec(x.km)} km limit`:''}</small>${x.note?`<small>${esc(x.note)}</small>`:''}</div><div class="actions"><button class="btn secondary small" onclick="editEntry('warranty','${x.id}')">Edit</button><button class="btn danger small" onclick="delEntry('warranties','${x.id}')">×</button></div></div>`,'Add the vehicle, battery and extended warranty details here.','Vehicle & battery warranties','to')}</div>`)}
+  ${panel('Component warranty tracker',`<div class="actions"><button class="btn small" onclick="appForm('component')">＋ Add component</button></div><div style="margin-top:10px">${renderListItems('componentHistory',parts,x=>`<div class="item"><div><strong>${esc(x.name||'Component')}</strong><small>${esc(x.provider||'')} · ${x.from||'Start date not set'} to ${x.to||'End date not set'}</small><small class="${expiryClass(x.to)}">${expiryState(x.to)}${x.km?` · ${dec(x.km)} km limit`:''}</small>${x.note?`<small>${esc(x.note)}</small>`:''}</div><div class="actions"><button class="btn secondary small" onclick="editEntry('component','${x.id}')">Edit</button><button class="btn danger small" onclick="delEntry('components','${x.id}')">×</button></div></div>`,'Track tyres, 12V battery, charger, infotainment and other component coverage here.','Component warranty tracker','to')}</div>`)}`;
+}
+
+function diarySubView(){
+  return `<div class="sectionhead"><div><h2>Ownership diary</h2><div class="muted" style="font-size:12px">Delivery milestones, VIN records &amp; notes</div></div><button class="btn small" onclick="appForm('diary')">＋ Diary event</button></div>
+  ${panel('Milestones &amp; notes',renderListItems('diaryHistory',sorted(state.diary),x=>`<div class="item"><div><strong>${esc(x.event)}</strong><small>${x.date}${x.note?' · '+esc(x.note):''}</small></div><div class="actions"><button class="btn secondary small" onclick="editEntry('diary','${x.id}')">Edit</button><button class="btn danger small" onclick="delEntry('diary','${x.id}')">×</button></div></div>`,'No diary events recorded.','Ownership diary','date'))}`;
+}
+
+function systemSubView(){
+  let isDark=state.settings.uiTheme==='dark';
+  return `<div class="sectionhead"><div><h2>Settings &amp; data</h2><div class="muted" style="font-size:12px">Vehicle profile, tariffs, theme &amp; backups</div></div></div>
+  ${panel('Appearance &amp; cockpit theme',`<div class="tableline"><span>Current interface theme</span><b>${isDark?'Obsidian Dark':'Volt Light'}</b></div><div class="actions" style="margin-top:12px"><button class="btn secondary" type="button" onclick="toggleTheme()">${isDark?'☀️ Switch to Volt Light':'🌙 Switch to Obsidian Dark'}</button></div>`)}
+  ${panel('Vehicle &amp; calculation settings',`<div class="settingrow"><b>${esc(state.settings.vehicle)}</b><div class="muted" style="font-size:12.5px">${esc(state.settings.registration)} · ${dec(state.settings.battery)} kWh battery</div></div><div class="tableline"><span>Purchase price</span><b>${money(state.settings.purchasePrice)}</b></div><div class="tableline"><span>EV vs Petrol Punch price diff</span><b>${money(state.settings.petrolPriceDiff??200000)}</b></div><div class="tableline"><span>Petrol comparison</span><b>${dec(state.settings.petrolMileage)} km/L · Default ${money(state.settings.petrolPrice)}/L</b></div><div class="tableline"><span>Home tariff</span><b>${money(state.settings.homeTariff)}/kWh</b></div><div class="tableline"><span>Reminder lead threshold</span><b>${dec(state.settings.reminderDays??30)} days or ${dec(state.settings.reminderKm??500)} km</b></div><div class="actions" style="margin-top:14px"><button class="btn" onclick="appForm('settings')">Edit vehicle &amp; assumptions</button></div>`)}
+  ${panel('Storage health &amp; recovery snapshots',`
+    <div class="tableline"><span>Storage engine</span><b>${esc(storageStatus.backend)}</b></div>
+    <div class="tableline"><span>Browser quota</span><b>${esc(storageStatus.quotaText||'Unavailable')}</b></div>
+    <div class="tableline"><span>Persistent storage protection</span><b class="${storageStatus.persistent?'green':'amber'}">${storageStatus.persistent?'Granted':'Best-effort (browser managed)'}</b></div>
+    <div class="subheading" style="margin-top:14px">Recent automatic snapshots (${storageStatus.snapshots.length}/${MAX_SNAPSHOTS})</div>
+    ${storageStatus.snapshots.length
+      ? `<div class="list">${storageStatus.snapshots.map(sn=>`<div class="item"><div><strong>${esc(sn.reason||'Snapshot')} · ${new Date(sn.createdAt).toLocaleString('en-IN')}</strong><small>Odo: ${sn.counts?.odo??0} · Charges: ${sn.counts?.charges??0} · Expenses: ${sn.counts?.expenses??0} · Hash: ${esc((sn.checksum||'').slice(0,8))}</small></div><button class="btn secondary small" type="button" onclick="restoreSnapshot('${esc(sn.id)}')">Restore</button></div>`).join('')}</div>`
+      : `<div class="empty">Snapshots are recorded automatically as changes are saved.</div>`}
+  `)}
+  ${panel('Backup, export &amp; smart import',`
+    <p class="muted" style="line-height:1.55;margin-top:0;font-size:13px">Export <code>Punch_EV_Backup_YYYY-MM-DD.json</code> into your Google Drive or cloud-synced folder, or download spreadsheet-ready CSV files.</p>
+    <div class="tableline"><span>Last JSON export</span><b>${esc(getLastBackupLabel())}</b></div>
+    <div class="actions">
+      <button class="btn" type="button" onclick="backup()">↓ Export JSON backup</button>
+      <button class="btn secondary" type="button" onclick="copyJsonBackup()">Copy JSON</button>
+      <button class="btn secondary" type="button" onclick="document.getElementById('restoreFile').click()">↑ Import / Restore JSON</button>
+    </div>
+    <div class="subheading" style="margin-top:16px">Spreadsheet CSV exports</div>
+    <div class="actions">
+      <button class="btn secondary small" type="button" onclick="exportCsv('odo')">Odometer CSV</button>
+      <button class="btn secondary small" type="button" onclick="exportCsv('charges')">Charging CSV</button>
+      <button class="btn secondary small" type="button" onclick="exportCsv('expenses')">Expenses CSV</button>
+      <button class="btn secondary small" type="button" onclick="exportCsv('tolls')">Tolls CSV</button>
+    </div>
+    <div class="notice">Local-only storage: clearing browser site data or using private/incognito mode can remove app data. Keep periodic JSON backups.</div>
+    <div style="margin-top:12px"><button class="btn danger small" type="button" onclick="resetData()">Reset all app data</button></div>
+  `)}`;
+}
+
+function field(label,name,value='',type='text',opts='',full=false,extra=''){
+  return `<div class="field ${full?'full':''}"><label>${label}</label>${
+    type==='select'?`<select name="${name}" ${extra}>${opts.split('|').map(x=>{let a=x.split('~'),v=a[0],lab=a[1]||a[0];return `<option value="${esc(v)}" ${String(v)===String(value)?'selected':''}>${esc(lab)}</option>`}).join('')}</select>`:
+    type==='textarea'?`<textarea name="${name}" ${extra}>${esc(value)}</textarea>`:
+    `<input name="${name}" type="${type}" value="${esc(value)}" ${extra}>`
+  }</div>`;
+}
+
+function getPresetForKind(kind){
+  let s=state.settings||{};
+  if(kind==='Home'){
+    let hTariff=(s.homeTariff!==undefined && s.homeTariff!=='')?num(s.homeTariff):8;
+    return {tariff:hTariff,gst:0,other:0,operator:'Home',place:'Home'};
+  }
+  if(kind==='Home Solar'){
+    let sTariff=(s.solarTariff!==undefined && s.solarTariff!=='' && num(s.solarTariff)!==0)?num(s.solarTariff):3;
+    return {tariff:sTariff,gst:0,other:0,operator:'Home',place:'Home'};
+  }
+  if(kind==='Office Solar'){
+    return {tariff:num(s.officeTariff??0),gst:0,other:0,operator:'Office',place:'Office'};
+  }
+  if(kind==='Public AC'||kind==='Public DC'){
+    return {
+      tariff:num(s.tariff||18),
+      gst:num(s.publicGST??18),
+      other:0,
+      operator:s.lastPublicOperator||s.lastOperator||'',
+      place:s.lastPublicPlace||s.lastPlace||''
+    };
+  }
+  return {tariff:0,gst:0,other:0,operator:'',place:''};
+}
+
+function calcEnergyFromSoc(startVal,endVal){
+  if(startVal===''||endVal===''||startVal===null||endVal===null) return null;
+  let s=Number(startVal), e=Number(endVal);
+  if(!Number.isFinite(s)||!Number.isFinite(e)) return null;
+  let delta=e-s;
+  if(delta<=0) return 0;
+  let bat=num(state.settings.battery)||40;
+  return Number(((delta/100)*bat).toFixed(2));
+}
+
+function bindChargeLivePreview(formEl, isEdit=false){
+  const kwhInp=formEl.querySelector('input[name="kwh"]');
+  const startInp=formEl.querySelector('input[name="start"]');
+  const endInp=formEl.querySelector('input[name="end"]');
+  const kindSel=formEl.querySelector('select[name="kind"]');
+  const opInp=formEl.querySelector('input[name="operator"]');
+  const plInp=formEl.querySelector('input[name="place"]');
+  const tInp=formEl.querySelector('input[name="tariff"]');
+  const gInp=formEl.querySelector('input[name="gst"]');
+  const oInp=formEl.querySelector('input[name="other"]');
+
+  let kwhManuallyEdited=Boolean(isEdit && kwhInp && kwhInp.value!=='');
+  let opManuallyEdited=Boolean(isEdit);
+  let plManuallyEdited=Boolean(isEdit);
+
+  const syncKwhFromSoc=(force=false)=>{
+    if(!kwhInp||!startInp||!endInp) return;
+    if(kwhManuallyEdited && !force) return;
+    let calc=calcEnergyFromSoc(startInp.value,endInp.value);
+    if(calc!==null && calc>0){
+      kwhInp.value=calc;
+    }else if(!kwhManuallyEdited && endInp.value===''){
+      kwhInp.value='';
+    }
+  };
+
+  let update=()=>{
+    let d=Object.fromEntries(new FormData(formEl).entries());
+    let delta=(d.start!==''&&d.end!=='')?(num(d.end)-num(d.start)):0;
+    let estKwh=num(d.kwh);
+    let calcFromSoc=calcEnergyFromSoc(d.start,d.end);
+    let isAutoKwh=!kwhManuallyEdited && calcFromSoc!==null && calcFromSoc>0 && Math.abs(estKwh-calcFromSoc)<0.01;
+    let base=estKwh*num(d.tariff);
+    let gst=(d.kind==='Public AC'||d.kind==='Public DC')?(base*num(d.gst)/100):0;
+    let total=base+gst+num(d.other);
+    let box=formEl.querySelector('#chargeCalc');
+    if(box){
+      let socInfo=delta>0?` (${dec(delta)}% SOC → ${dec(calcFromSoc)} kWh)`:'';
+      let modeTag=kwhManuallyEdited?' <i>(custom kWh)</i>':(isAutoKwh?' <i>(auto from SOC)</i>':'');
+      box.innerHTML=`<strong>Live Cost Preview</strong><br>Energy: <b>${dec(estKwh)} kWh</b>${modeTag}${socInfo}<br>Base: <b>${money(base)}</b> · GST: <b>${money(gst)}</b> · Other: <b>${money(num(d.other))}</b><br>Estimated Session Total: <b class="blue" style="font-size:13.5px">${money(total)}</b>`;
+    }
+  };
+
+  if(kwhInp){
+    kwhInp.addEventListener('input',()=>{
+      kwhManuallyEdited=kwhInp.value!=='';
+      if(!kwhManuallyEdited) syncKwhFromSoc(true);
+      update();
+    });
+  }
+  if(opInp) opInp.addEventListener('input',()=>{opManuallyEdited=true;});
+  if(plInp) plInp.addEventListener('input',()=>{plManuallyEdited=true;});
+
+  [startInp,endInp].forEach(el=>{
+    if(!el) return;
+    el.addEventListener('input',()=>{syncKwhFromSoc(false);update();});
+    el.addEventListener('change',()=>{syncKwhFromSoc(false);update();});
+  });
+
+  if(kindSel){
+    kindSel.addEventListener('change',()=>{
+      let p=getPresetForKind(kindSel.value);
+      if(tInp) tInp.value=p.tariff;
+      if(gInp) gInp.value=p.gst;
+      if(oInp) oInp.value=p.other;
+      if(opInp && (!opManuallyEdited || ['Home','Home Solar','Office Solar'].includes(kindSel.value))){
+        opInp.value=p.operator;
+        if(['Home','Home Solar','Office Solar'].includes(kindSel.value)) opManuallyEdited=false;
+      }
+      if(plInp && (!plManuallyEdited || ['Home','Home Solar','Office Solar'].includes(kindSel.value))){
+        plInp.value=p.place;
+        if(['Home','Home Solar','Office Solar'].includes(kindSel.value)) plManuallyEdited=false;
+      }
+      update();
+    });
+  }
+
+  formEl.querySelectorAll('input,select').forEach(el=>{
+    if(el===kwhInp||el===startInp||el===endInp||el===kindSel) return;
+    el.addEventListener('input',update);
+    el.addEventListener('change',update);
+  });
+
+  if(!isEdit) syncKwhFromSoc(false);
+  update();
+}
+
+function getPriorOdoKm(excludeId,refDate){
+  let rows=[...(state.odo||[])].filter(z=>z.id!==excludeId && z.date && Number.isFinite(Number(z.km))).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!rows.length) return 0;
+  if(!excludeId) return num(rows[rows.length-1].km);
+  let prior=rows.filter(z=>z.date<=(refDate||'9999-12-31'));
+  return prior.length ? num(prior[prior.length-1].km) : 0;
+}
+
+function formHTML(type,x={}){
+  let f='',s=state.settings||{};
+  if(type==='odo'){
+    let latestOdo=!x.id && state.odo.length ? sorted(state.odo,'date')[0] : null;
+    let prevKm=getPriorOdoKm(x.id, x.date||today());
+    let initKm=x.km!==undefined?x.km:(latestOdo?latestOdo.km:'');
+    let initSoc=x.soc!==undefined?x.soc:(latestOdo && latestOdo.soc!==''?latestOdo.soc:'');
+    f=field('Reading date','date',x.date||today(),'date')+
+      field('Odometer (km)','km',initKm,'number','',false,'step="any"')+
+      field('Battery level / SOC (%)','soc',initSoc,'number','',false,'step="any"')+
+      field('Displayed remaining range (km)','range',x.range??'','number','',false,'step="any"')+
+      field('Diagnostic battery SOH (%) — only if officially reported','soh',x.soh??'','number','',false,'step="any"')+
+      `<div class="field full"><div class="notice live-preview" id="odoDeltaPreview">Previous reading: <b>${prevKm>0?dec(prevKm)+' km':'None'}</b></div></div>`+
+      field('Notes','note',x.note||'','textarea','',true)+
+      `<div class="field full"><div class="notice">Range is the estimate shown by the vehicle at the recorded SOC. SOH is optional: leave blank unless Tata or a reliable diagnostic report provides it.</div></div>`;
+  }
+  if(type==='charge'){
+    let kindVal=x.kind||'Home';
+    let preset=!x.id?getPresetForKind(kindVal):{tariff:x.tariff??0,gst:x.gst??0,other:x.other??0,operator:x.operator??'',place:x.place??''};
+    let opVal=x.operator!==undefined?x.operator:preset.operator;
+    let plVal=x.place!==undefined?x.place:preset.place;
+    let latestOdo=!x.id && state.odo.length ? sorted(state.odo,'date')[0] : null;
+    let startVal=x.start!==undefined?x.start:(latestOdo && latestOdo.soc!==''?latestOdo.soc:'');
+    let initKwh=x.kwh!==undefined?x.kwh:(calcEnergyFromSoc(startVal,x.end)??'');
+    f=field('Date','date',x.date||today(),'date')+
+      field('Charging type','kind',kindVal,'select','Home|Home Solar|Office Solar|Public AC|Public DC')+
+      field('Charger operator','operator',opVal)+
+      field('Location','place',plVal)+
+      field('Start battery (%)','start',startVal,'number','',false,'step="any" min="0" max="100"')+
+      field('End battery (%)','end',x.end??'','number','',false,'step="any" min="0" max="100"')+
+      field('Energy added (kWh · auto from %, editable)','kwh',initKwh,'number','',false,'step="any" min="0"')+
+      field('Tariff (₹/kWh)','tariff',x.tariff!==undefined?x.tariff:preset.tariff,'number','',false,'step="any" min="0"')+
+      field('GST (%)','gst',x.gst!==undefined?x.gst:preset.gst,'number','',false,'step="any" min="0"')+
+      field('Other charges (₹)','other',x.other!==undefined?x.other:preset.other,'number','',false,'step="any" min="0"')+
+      field('Notes','note',x.note||'','textarea','',true)+
+      `<div class="field full"><div class="notice live-preview" id="chargeCalc">Enter battery % or energy to see live cost preview.</div></div>`;
+  }
+  if(type==='expense'){
+    let modeVal=x.mode!==undefined?x.mode:(s.lastPaymentMode||'');
+    f=field('Date','date',x.date||today(),'date')+
+      field('Event / description','event',x.event||'')+
+      field('Amount (₹)','amount',x.amount??'','number','',false,'step="any"')+
+      field('Category','type',x.type||'Energy & Charging','select','Purchase|Registration & Tax|Insurance|Energy & Charging|Maintenance & Repairs|Road Use & Tolls|Accessories|Other')+
+      field('Payment mode','mode',modeVal)+
+      field('Notes / reference','note',x.note||'','textarea','',true);
+  }
+  if(type==='service'){
+    f=field('Service / job','name',x.name||'')+field('Status','status',x.status||'Planned','select','Planned|Completed')+field('Due date','dueDate',x.dueDate||today(),'date')+field('Due odometer (km)','dueKm',x.dueKm??'','number','',false,'step="any"')+field('Completed date','date',x.date||today(),'date')+field('Cost (₹)','cost',x.cost??0,'number','',false,'step="any"')+field('Notes','note',x.note||'','textarea','',true);
+  }
+  if(type==='insurance'){
+    f=field('Insurer','provider',x.provider||'')+field('Policy type','type',x.type||'Comprehensive','select','Comprehensive|Own Damage|Third Party|Zero Depreciation|Other')+field('Policy start date','from',x.from||today(),'date')+field('Policy end / expiry date','to',x.to||'','date')+field('Premium paid (₹)','premium',x.premium??0,'number','',false,'step="any"')+field('Policy number / notes','note',x.note||'','textarea','',true);
+  }
+  if(type==='warranty'||type==='component'){
+    let isW=type==='warranty';
+    f=field(isW?'Coverage name':'Component name','name',x.name||'','text','',true)+field('Manufacturer / provider','provider',x.provider||'')+field('Coverage start date','from',x.from||today(),'date')+field('Coverage end date','to',x.to||'','date')+field('Kilometre limit (if applicable)','km',x.km??'','number','',false,'step="any"')+field('Terms / reference / notes','note',x.note||'','textarea','',true);
+  }
+  if(type==='diary'){
+    f=field('Date','date',x.date||today(),'date')+field('Event','event',x.event||'','text','',true)+field('Notes','note',x.note||'','textarea','',true);
+  }
+  if(type==='annualPass'){
+    f=field('Pass name / provider','name',x.name||'FASTag Annual Pass')+field('Pass purchase date','startDate',x.startDate||today(),'date')+field('Pass cost (₹)','cost',x.cost??'','number','',false,'step="any"')+field('Reference / notes','note',x.note||'','textarea','',true)+`<div class="field full"><div class="notice">The app tracks both limits simultaneously: expiry 365 days after purchase or 200 linked toll crossings, whichever occurs first.</div></div>`;
+  }
+  if(type==='fastag'){
+    f=field('Date','date',x.date||today(),'date')+field('Recharge amount (₹)','amount',x.amount??'','number','',false,'step="any"')+field('Balance after recharge (₹)','balance',x.balance??'','number','',false,'step="any"')+field('Notes','note',x.note||'','textarea','',true);
+  }
+  if(type==='toll'){
+    let passOpts='None~No annual pass|'+(state.annualPasses||[]).map(p=>p.id+'~'+(p.name||'Annual pass')+' ('+(p.startDate||'')+')').join('|');
+    let passVal=x.passId||'None';
+    // If an older toll record has no explicit paid value, infer the default
+    // from its pass selection and normal toll value. New records are kept in
+    // sync with these fields until the user edits actual paid manually.
+    let initPaid=x.paid!==undefined?x.paid:(x.passId?0:(x.amount??''));
+    f=field('Crossing date','date',x.date||today(),'date')+field('Toll plaza','plaza',x.plaza||'')+field('Normal toll value (₹)','amount',x.amount??'','number','',false,'step="any"')+field('Annual pass used','passId',passVal,'select',passOpts)+field('Amount actually deducted (₹)','paid',initPaid,'number','',false,'step="any"')+field('Notes','note',x.note||'','textarea','',true)+`<div class="field full"><div class="notice">Enter the regular toll price as Normal toll value. Link the pass if this crossing was covered to estimate pass benefit.</div></div>`;
+  }
+  if(type==='vehicleMaster'){
+    let vm = state.vehicleMaster || defaults.vehicleMaster;
+    f = field('Company','company',vm.company||'')+
+      field('Make','make',vm.make||'')+
+      field('Variant','variant',vm.variant||'')+
+      field('Fuel','fuel',vm.fuel||'')+
+      field('Colour','colour',vm.colour||'','text','',true)+
+      field('Car Number','carNumber',vm.carNumber||'')+
+      field('Registration RTO','regRto',vm.regRto||'')+
+      field('Registration Date','regDate',vm.regDate||'')+
+      field('Date of Delivery','deliveryDate',vm.deliveryDate||'')+
+      field('Fitness Valid Upto','fitnessUpto',vm.fitnessUpto||'')+
+      field('Chassis No','chassisNo',vm.chassisNo||'')+
+      field('Motor No.','motorNo',vm.motorNo||'')+
+      field('Month & Year of Manufacture','mfgMonthYear',vm.mfgMonthYear||'')+
+      field('FASTag Issuing Bank','fastagBank',vm.fastagBank||'')+
+      field('FASTag Number','fastagNumber',vm.fastagNumber||'','text','',true)+
+      field('Ex-Showroom price (₹)','exShowroom',vm.exShowroom??0,'number','',false,'step="any"')+
+      field('Insurance (₹)','insuranceCost',vm.insuranceCost??0,'number','',false,'step="any"')+
+      field('Road Tax (₹)','roadTax',vm.roadTax??0,'number','',false,'step="any"')+
+      field('TCS (₹)','tcs',vm.tcs??0,'number','',false,'step="any"')+
+      field('RTO Outstation (₹)','rtoOutstation',vm.rtoOutstation??0,'number','',false,'step="any"')+
+      field('FASTag cost (₹)','fastagCost',vm.fastagCost??0,'number','',false,'step="any"')+
+      field('Discount (₹)','discount',vm.discount??0,'number','',false,'step="any"')+
+      field('Final Price (₹)','finalPrice',vm.finalPrice??0,'number','',true,'step="any"');
+  }
+  if(type==='settings'){
+    f=field('Vehicle name','vehicle',s.vehicle,'text','',true)+
+      field('Registration number','registration',s.registration)+
+      field('Battery capacity (kWh)','battery',s.battery,'number','',false,'step="any"')+
+      field('Purchase price (₹)','purchasePrice',s.purchasePrice,'number','',false,'step="any"')+
+      field('EV price difference vs Petrol Punch (₹)','petrolPriceDiff',s.petrolPriceDiff??200000,'number','',false,'step="any"')+
+      field('Assumed petrol mileage (km/L)','petrolMileage',s.petrolMileage,'number','',false,'step="any"')+
+      field('Default petrol price (₹/L)','petrolPrice',s.petrolPrice,'number','',false,'step="any"')+
+      field('Home electricity tariff (₹/kWh)','homeTariff',s.homeTariff,'number','',false,'step="any"')+
+      field('Solar opportunity tariff (₹/kWh)','solarTariff',s.solarTariff,'number','',false,'step="any"')+
+      field('Office charging tariff (₹/kWh)','officeTariff',s.officeTariff,'number','',false,'step="any"')+
+      field('Public charger GST (%)','publicGST',s.publicGST,'number','',false,'step="any"')+
+      field('Grid CO₂ factor (kg/kWh)','gridCo2Factor',s.gridCo2Factor??0.716,'number','',false,'step="any"')+
+      field('Delivery date','deliveryDate',s.deliveryDate,'date')+
+      field('Reference efficiency (km/kWh)','baselineEfficiency',s.baselineEfficiency,'number','',false,'step="any"')+
+      field('Reminder lead days','reminderDays',s.reminderDays??30,'number','',false,'step="1" min="1"')+
+      field('Reminder lead distance (km)','reminderKm',s.reminderKm??500,'number','',false,'step="1" min="1"');
+  }
+  return `<form id="entryForm"><div class="formgrid">${f}</div><div class="actions" style="margin-top:18px"><button class="btn" type="submit">Save entry</button><button class="btn secondary" type="button" onclick="closeModal()">Cancel</button></div></form>`;
+}
+
+function bindTollPaidDefault(formEl, record){
+  const amountEl=formEl.elements.namedItem('amount');
+  const passEl=formEl.elements.namedItem('passId');
+  const paidEl=formEl.elements.namedItem('paid');
+  if(!amountEl||!passEl||!paidEl)return;
+
+  // Preserve a value that was already explicitly recorded or edited.
+  let paidWasExplicit=record.paid!==undefined;
+  let paidWasManuallyEdited=paidWasExplicit;
+
+  const syncDefault=()=>{
+    if(paidWasManuallyEdited)return;
+    paidEl.value=passEl.value && passEl.value!=='None' ? '0' : amountEl.value;
+  };
+
+  // New/legacy records without an explicit paid amount should follow the
+  // normal toll value, or become zero when a pass is selected.
+  syncDefault();
+  amountEl.addEventListener('input',syncDefault);
+  passEl.addEventListener('change',syncDefault);
+  paidEl.addEventListener('input',()=>{paidWasManuallyEdited=true;});
+}
+
+/* ===== INPUT VALIDATION ENGINE ===== */
+function clearFormErrors(formEl){
+  if(!formEl) return;
+  formEl.querySelectorAll('.field-error').forEach(el=>el.remove());
+  formEl.querySelectorAll('.input-invalid').forEach(el=>el.classList.remove('input-invalid'));
+  let banner=formEl.querySelector('#formValidationBanner');
+  if(banner){ banner.remove(); }
+}
+
+function showFieldError(formEl, fieldName, message){
+  let input=formEl ? formEl.elements.namedItem(fieldName) : null;
+  let fieldContainer=input ? input.closest('.field') : null;
+  if(input){
+    input.classList.add('input-invalid');
+  }
+  if(fieldContainer && !fieldContainer.querySelector('.field-error')){
+    let err=document.createElement('div');
+    err.className='field-error';
+    err.setAttribute('role','alert');
+    err.textContent=message;
+    fieldContainer.appendChild(err);
+  }
+}
+
+function renderValidationSummary(formEl, errors){
+  if(!formEl || !errors.length) return;
+  let banner=document.createElement('div');
+  banner.id='formValidationBanner';
+  banner.className='alert-box';
+  banner.setAttribute('role','alert');
+  banner.style.marginTop='14px';
+  banner.innerHTML=`<strong>Please fix ${errors.length} input issue${errors.length===1?'':'s'} before saving:</strong><ul>${errors.map(e=>`<li><b>${esc(e.label)}:</b> ${esc(e.message)}</li>`).join('')}</ul>`;
+  let actions=formEl.querySelector('.actions');
+  if(actions){
+    formEl.insertBefore(banner, actions);
+  }else{
+    formEl.appendChild(banner);
+  }
+  banner.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function validateEntryForm(type, d, formEl){
+  clearFormErrors(formEl);
+  let errors=[];
+  const addErr=(fieldName, label, message)=>{
+    errors.push({fieldName, label, message});
+    showFieldError(formEl, fieldName, message);
+  };
+  const isNumStr=v=>v!==undefined && v!==null && String(v).trim()!=='' && Number.isFinite(Number(v));
+  const posNum=v=>Number.isFinite(Number(v)) && Number(v)>=0;
+  const dateOk=v=>typeof v==='string' && /^\d{4}-\d{2}-\d{2}$/.test(v.trim()) && !Number.isNaN(Date.parse(v+'T00:00:00'));
+
+  if(type==='odo'){
+    if(!dateOk(d.date)) addErr('date','Reading date','Enter a valid reading date (YYYY-MM-DD).');
+    if(!isNumStr(d.km) || num(d.km)<0) addErr('km','Odometer (km)','Enter a valid odometer reading of 0 km or higher.');
+    if(String(d.soc??'').trim()!==''){
+      if(!isNumStr(d.soc) || num(d.soc)<0 || num(d.soc)>100){
+        addErr('soc','Battery level / SOC (%)','Battery level must be between 0% and 100%.');
+      }
+    }
+    if(String(d.range??'').trim()!==''){
+      if(!isNumStr(d.range) || num(d.range)<0 || num(d.range)>1000){
+        addErr('range','Displayed remaining range (km)','Displayed range must be between 0 and 1,000 km.');
+      }
+    }
+    if(String(d.soh??'').trim()!==''){
+      if(!isNumStr(d.soh) || num(d.soh)<0 || num(d.soh)>100){
+        addErr('soh','Diagnostic battery SOH (%)','Diagnostic SOH must be between 0% and 100%.');
+      }
+    }
+  }
+
+  if(type==='charge'){
+    if(!dateOk(d.date)) addErr('date','Date','Enter a valid charging date.');
+    const validKinds=['Home','Home Solar','Office Solar','Public AC','Public DC'];
+    if(!validKinds.includes(d.kind)) addErr('kind','Charging type','Select a valid charging source.');
+
+    let hasStart=String(d.start??'').trim()!=='';
+    let hasEnd=String(d.end??'').trim()!=='';
+    if(hasStart && (!isNumStr(d.start) || num(d.start)<0 || num(d.start)>100)){
+      addErr('start','Start battery (%)','Start battery percentage must be between 0% and 100%.');
+    }
+    if(hasEnd && (!isNumStr(d.end) || num(d.end)<0 || num(d.end)>100)){
+      addErr('end','End battery (%)','End battery percentage cannot exceed 100% and must be 0% or higher.');
+    }
+    if(hasStart && hasEnd && isNumStr(d.start) && isNumStr(d.end)){
+      if(num(d.end) < num(d.start)){
+        addErr('end','End battery (%)','End battery % ('+dec(d.end)+'%) cannot be lower than start battery % ('+dec(d.start)+'%).');
+      }
+    }
+
+    let batCap=Math.max(1, num(state.settings?.battery || 40));
+    if(String(d.kwh??'').trim()!==''){
+      if(!isNumStr(d.kwh) || num(d.kwh)<0){
+        addErr('kwh','Energy added (kWh)','Energy added must be 0 kWh or higher.');
+      }else if(num(d.kwh) > batCap * 1.15){
+        addErr('kwh','Energy added (kWh)','Energy added ('+dec(d.kwh)+' kWh) exceeds pack capacity ('+dec(batCap)+' kWh). Check units or session value.');
+      }
+    }
+    if(String(d.tariff??'').trim()!=='' && (!isNumStr(d.tariff) || num(d.tariff)<0 || num(d.tariff)>200)){
+      addErr('tariff','Tariff (₹/kWh)','Tariff must be between ₹0 and ₹200/kWh.');
+    }
+    if(String(d.gst??'').trim()!=='' && (!isNumStr(d.gst) || num(d.gst)<0 || num(d.gst)>100)){
+      addErr('gst','GST (%)','GST percentage must be between 0% and 100%.');
+    }
+    if(String(d.other??'').trim()!=='' && (!isNumStr(d.other) || num(d.other)<0)){
+      addErr('other','Other charges (₹)','Other charges cannot be negative.');
+    }
+  }
+
+  if(type==='expense'){
+    if(!dateOk(d.date)) addErr('date','Date','Enter a valid expense date.');
+    if(!String(d.event||'').trim()) addErr('event','Event / description','Enter an expense description or event.');
+    if(!isNumStr(d.amount) || num(d.amount)<=0) addErr('amount','Amount (₹)','Enter an expense amount greater than ₹0.');
+  }
+
+  if(type==='service'){
+    if(!String(d.name||'').trim()) addErr('name','Service / job','Enter a service or maintenance title.');
+    if(String(d.dueDate||'').trim()!=='' && !dateOk(d.dueDate)) addErr('dueDate','Due date','Enter a valid due date.');
+    if(String(d.date||'').trim()!=='' && !dateOk(d.date)) addErr('date','Completed date','Enter a valid completed date.');
+    if(String(d.dueKm??'').trim()!=='' && (!isNumStr(d.dueKm) || num(d.dueKm)<0)) addErr('dueKm','Due odometer (km)','Due odometer must be 0 km or higher.');
+    if(String(d.cost??'').trim()!=='' && (!isNumStr(d.cost) || num(d.cost)<0)) addErr('cost','Cost (₹)','Service cost cannot be negative.');
+  }
+
+  if(type==='insurance'){
+    if(!String(d.provider||'').trim()) addErr('provider','Insurer','Enter the insurance provider name.');
+    if(String(d.from||'').trim()!=='' && !dateOk(d.from)) addErr('from','Policy start date','Enter a valid policy start date.');
+    if(String(d.to||'').trim()!=='' && !dateOk(d.to)) addErr('to','Policy end / expiry date','Enter a valid policy expiry date.');
+    if(dateOk(d.from) && dateOk(d.to) && d.to < d.from){
+      addErr('to','Policy end / expiry date','Expiry date ('+d.to+') cannot be earlier than start date ('+d.from+').');
+    }
+    if(String(d.premium??'').trim()!=='' && (!isNumStr(d.premium) || num(d.premium)<0)) addErr('premium','Premium paid (₹)','Premium cannot be negative.');
+  }
+
+  if(type==='warranty' || type==='component'){
+    let lblName=type==='warranty'?'Coverage name':'Component name';
+    if(!String(d.name||'').trim()) addErr('name',lblName,'Enter a '+lblName.toLowerCase()+'.');
+    if(String(d.from||'').trim()!=='' && !dateOk(d.from)) addErr('from','Coverage start date','Enter a valid start date.');
+    if(String(d.to||'').trim()!=='' && !dateOk(d.to)) addErr('to','Coverage end date','Enter a valid end date.');
+    if(dateOk(d.from) && dateOk(d.to) && d.to < d.from){
+      addErr('to','Coverage end date','End date ('+d.to+') cannot be earlier than start date ('+d.from+').');
+    }
+    if(String(d.km??'').trim()!=='' && (!isNumStr(d.km) || num(d.km)<0)) addErr('km','Kilometre limit','Kilometre limit cannot be negative.');
+  }
+
+  if(type==='diary'){
+    if(!dateOk(d.date)) addErr('date','Date','Enter a valid diary date.');
+    if(!String(d.event||'').trim()) addErr('event','Event','Enter a diary event or milestone.');
+  }
+
+  if(type==='annualPass'){
+    if(!String(d.name||'').trim()) addErr('name','Pass name / provider','Enter a pass name.');
+    if(!dateOk(d.startDate)) addErr('startDate','Pass purchase date','Enter a valid pass purchase date.');
+    if(!isNumStr(d.cost) || num(d.cost)<0) addErr('cost','Pass cost (₹)','Pass cost cannot be negative.');
+  }
+
+  if(type==='fastag'){
+    if(!dateOk(d.date)) addErr('date','Date','Enter a valid recharge date.');
+    if(!isNumStr(d.amount) || num(d.amount)<=0) addErr('amount','Recharge amount (₹)','Enter a recharge amount greater than ₹0.');
+    if(String(d.balance??'').trim()!=='' && (!isNumStr(d.balance) || num(d.balance)<0)) addErr('balance','Balance after recharge (₹)','Wallet balance cannot be negative.');
+  }
+
+  if(type==='toll'){
+    if(!dateOk(d.date)) addErr('date','Crossing date','Enter a valid toll crossing date.');
+    if(!isNumStr(d.amount) || num(d.amount)<0) addErr('amount','Normal toll value (₹)','Normal toll value cannot be negative.');
+    if(!isNumStr(d.paid) || num(d.paid)<0) addErr('paid','Amount actually deducted (₹)','Amount deducted cannot be negative.');
+    if(d.passId && d.passId!=='None'){
+      let p=(state.annualPasses||[]).find(z=>z.id===d.passId);
+      if(!p){
+        addErr('passId','Annual pass used','Selected annual pass was not found.');
+      }else{
+        let end=passStatusBase(p).expiry;
+        if(d.date<(p.startDate||'') || (end && d.date>end)){
+          addErr('date','Crossing date','Crossing date ('+d.date+') is outside pass validity ('+(p.startDate||'—')+' to '+(end||'—')+').');
+        }
+      }
+    }
+  }
+
+  if(type==='vehicleMaster'){
+    if(!String(d.company||'').trim()) addErr('company','Company','Company is required.');
+    if(!String(d.make||'').trim()) addErr('make','Make','Make is required.');
+    if(!String(d.carNumber||'').trim()) addErr('carNumber','Car Number','Car registration number is required.');
+    const costFields=[
+      ['exShowroom','Ex-Showroom price'],
+      ['insuranceCost','Insurance'],
+      ['roadTax','Road Tax'],
+      ['tcs','TCS'],
+      ['rtoOutstation','RTO Outstation'],
+      ['fastagCost','FASTag cost'],
+      ['discount','Discount'],
+      ['finalPrice','Final Price']
+    ];
+    costFields.forEach(([k,lbl])=>{
+      if(String(d[k]??'').trim()!=='' && (!isNumStr(d[k]) || num(d[k])<0)){
+        addErr(k,lbl,lbl+' cannot be negative.');
+      }
+    });
+  }
+
+  if(type==='settings'){
+    if(!String(d.vehicle||'').trim()) addErr('vehicle','Vehicle name','Vehicle name cannot be empty.');
+    if(!String(d.registration||'').trim()) addErr('registration','Registration number','Registration number cannot be empty.');
+    if(!isNumStr(d.battery) || num(d.battery)<=0 || num(d.battery)>500) addErr('battery','Battery capacity (kWh)','Battery capacity must be greater than 0 and up to 500 kWh.');
+    if(!isNumStr(d.purchasePrice) || num(d.purchasePrice)<0) addErr('purchasePrice','Purchase price (₹)','Purchase price cannot be negative.');
+    if(!isNumStr(d.petrolPriceDiff) || num(d.petrolPriceDiff)<0) addErr('petrolPriceDiff','EV price difference (₹)','Price difference cannot be negative.');
+    if(!isNumStr(d.petrolMileage) || num(d.petrolMileage)<=0 || num(d.petrolMileage)>100) addErr('petrolMileage','Assumed petrol mileage (km/L)','Petrol mileage must be greater than 0 and up to 100 km/L.');
+    if(!isNumStr(d.petrolPrice) || num(d.petrolPrice)<=0 || num(d.petrolPrice)>500) addErr('petrolPrice','Default petrol price (₹/L)','Petrol price must be greater than ₹0 and up to ₹500/L.');
+    if(!isNumStr(d.homeTariff) || num(d.homeTariff)<0 || num(d.homeTariff)>200) addErr('homeTariff','Home electricity tariff (₹/kWh)','Home tariff must be between ₹0 and ₹200/kWh.');
+    if(!isNumStr(d.solarTariff) || num(d.solarTariff)<0 || num(d.solarTariff)>200) addErr('solarTariff','Solar opportunity tariff (₹/kWh)','Solar tariff must be between ₹0 and ₹200/kWh.');
+    if(!isNumStr(d.officeTariff) || num(d.officeTariff)<0 || num(d.officeTariff)>200) addErr('officeTariff','Office charging tariff (₹/kWh)','Office tariff must be between ₹0 and ₹200/kWh.');
+    if(!isNumStr(d.publicGST) || num(d.publicGST)<0 || num(d.publicGST)>100) addErr('publicGST','Public charger GST (%)','GST must be between 0% and 100%.');
+    if(!isNumStr(d.gridCo2Factor) || num(d.gridCo2Factor)<0 || num(d.gridCo2Factor)>10) addErr('gridCo2Factor','Grid CO₂ factor (kg/kWh)','Grid CO₂ factor must be between 0 and 10 kg/kWh.');
+    if(String(d.deliveryDate||'').trim()!=='' && !dateOk(d.deliveryDate)) addErr('deliveryDate','Delivery date','Enter a valid delivery date.');
+    if(!isNumStr(d.baselineEfficiency) || num(d.baselineEfficiency)<=0 || num(d.baselineEfficiency)>50) addErr('baselineEfficiency','Reference efficiency (km/kWh)','Reference efficiency must be between 0 and 50 km/kWh.');
+    if(!isNumStr(d.reminderDays) || num(d.reminderDays)<1 || num(d.reminderDays)>3650) addErr('reminderDays','Reminder lead days','Reminder lead days must be at least 1 day.');
+    if(!isNumStr(d.reminderKm) || num(d.reminderKm)<1 || num(d.reminderKm)>100000) addErr('reminderKm','Reminder lead distance (km)','Reminder lead distance must be at least 1 km.');
+  }
+
+  if(errors.length){
+    renderValidationSummary(formEl, errors);
+    return false;
+  }
+  return true;
+}
+
+function attachLiveValidation(formEl, type){
+  if(!formEl) return;
+  formEl.querySelectorAll('input,select,textarea').forEach(el=>{
+    el.addEventListener('input',()=>{
+      el.classList.remove('input-invalid');
+      let fc=el.closest('.field');
+      let err=fc ? fc.querySelector('.field-error') : null;
+      if(err) err.remove();
+      let banner=formEl.querySelector('#formValidationBanner');
+      if(banner && !formEl.querySelector('.field-error')) banner.remove();
+    });
+    el.addEventListener('change',()=>{
+      el.classList.remove('input-invalid');
+      let fc=el.closest('.field');
+      let err=fc ? fc.querySelector('.field-error') : null;
+      if(err) err.remove();
+    });
+  });
+}
+
+function appForm(type,id){
+  modalListState={key:'',search:'',year:'All'};
+  let coll={odo:'odo',charge:'charges',expense:'expenses',service:'services',diary:'diary',fastag:'fastag',toll:'tolls',annualPass:'annualPasses',insurance:'insurance',warranty:'warranties',component:'components'}[type];
+  let x=id?state[coll].find(z=>z.id===id):{};
+  document.getElementById('modalTitle').textContent=(id?'Edit ':'')+({odo:'Odometer reading',charge:'Charging session',expense:'Vehicle expense',service:'Service / maintenance',diary:'Ownership diary',fastag:'FASTag recharge',toll:'Toll crossing',annualPass:'FASTag annual pass',insurance:'Insurance policy',warranty:'Warranty',component:'Component warranty',vehicleMaster:'Vehicle Master Data',settings:'Vehicle & assumptions'}[type]);
+  document.getElementById('modalBody').innerHTML=formHTML(type,x||{});
+  document.getElementById('modal').classList.add('show');
+  let formEl=document.getElementById('entryForm');
+  if(type==='charge') bindChargeLivePreview(formEl, Boolean(id));
+  if(type==='toll') bindTollPaidDefault(formEl, x || {});
+  if(type==='odo'){
+    let prevKmVal=getPriorOdoKm(id, (x&&x.date)||today());
+    bindOdoLiveDelta(formEl, prevKmVal);
+  }
+
+  attachLiveValidation(formEl, type);
+  formEl.onsubmit=e=>{
+    e.preventDefault();
+    let d=Object.fromEntries(new FormData(e.target).entries());
+    if(!validateEntryForm(type, d, formEl)) return;
+    if(type==='vehicleMaster'){
+      const numKeys=['exShowroom','insuranceCost','roadTax','tcs','rtoOutstation','fastagCost','discount','finalPrice'];
+      state.vehicleMaster={...(state.vehicleMaster||{}),...Object.fromEntries(Object.entries(d).map(([k,v])=>[k,numKeys.includes(k)?num(v):v]))};
+      if(d.carNumber) state.settings.registration=d.carNumber;
+      if(d.finalPrice!==undefined) state.settings.purchasePrice=num(d.finalPrice);
+      let vParts=[d.company,d.make,d.variant].filter(Boolean).join(' ');
+      if(vParts) state.settings.vehicle=vParts;
+    }else if(type==='settings'){
+      Object.keys(d).forEach(k=>{state.settings[k]=['vehicle','registration','deliveryDate'].includes(k)?d[k]:num(d[k])});
+    }else{
+      let arr=state[coll];
+      if(type==='charge'){
+        let delta=(d.start!==''&&d.end!=='')?(num(d.end)-num(d.start)):0;
+        if((d.kwh===''||d.kwh===undefined)&&delta>0) d.kwh=Number(((delta/100)*num(state.settings.battery)).toFixed(2));
+        let base=num(d.kwh)*num(d.tariff),gst=(d.kind==='Public AC'||d.kind==='Public DC')?base*num(d.gst)/100:0;
+        d.cost=Number((base+gst+num(d.other)).toFixed(2));
+        ['start','end','kwh','tariff','gst','other','cost'].forEach(k=>d[k]=num(d[k]));
+        if(d.kind==='Public AC'||d.kind==='Public DC'){
+          if(d.operator) state.settings.lastPublicOperator=d.operator;
+          if(d.place) state.settings.lastPublicPlace=d.place;
+        }
+        if(d.operator) state.settings.lastOperator=d.operator;
+        if(d.place) state.settings.lastPlace=d.place;
+      }
+      if(type==='expense' && d.mode){
+        state.settings.lastPaymentMode=d.mode;
+      }
+      if(type==='odo'){
+        d.km=num(d.km);
+        d.soc=d.soc===''?'':num(d.soc);
+        d.range=d.range===''?'':num(d.range);
+        d.soh=d.soh===''?'':num(d.soh);
+        if(d.soc!==''&&(d.soc<0||d.soc>100))return alert('Battery level must be between 0 and 100%.');
+        if(d.soh!==''&&(d.soh<0||d.soh>100))return alert('Diagnostic SOH must be between 0 and 100%.');
+        if(d.range!==''&&d.range<0)return alert('Displayed range cannot be negative.');
+      }
+      if(['insurance','warranty','component'].includes(type)){['premium','km'].forEach(k=>{if(d[k]!==undefined)d[k]=num(d[k])})}
+      if(type==='annualPass'){d.cost=num(d.cost);if(!d.startDate)return alert('Enter the annual pass purchase date.');if(d.cost<0)return alert('Pass cost cannot be negative.')}
+      if(type==='toll'){
+        d.amount=num(d.amount);d.paid=num(d.paid);
+        if(d.amount<0||d.paid<0)return alert('Toll amounts cannot be negative.');
+        if(d.passId==='None')d.passId='';
+        if(d.passId){
+          let p=state.annualPasses.find(p=>p.id===d.passId);
+          if(!p)return alert('Select a valid annual pass.');
+          let end=passStatusBase(p).expiry;
+          if(d.date<(p.startDate||'')||d.date>end)return alert('This crossing date is outside the selected pass validity.');
+          let prior=validPassTolls(p).filter(t=>t.id!==id&&t.date<=d.date).length;
+          if(prior>=200)return alert('This pass has already reached 200 recorded trips by this date.');
+        }
+      }
+      if(['expense','service','fastag','toll'].includes(type)){['amount','balance','cost','dueKm'].forEach(k=>{if(d[k]!==undefined)d[k]=num(d[k])})}
+      if(id){let i=arr.findIndex(z=>z.id===id);arr[i]={...arr[i],...d}}else arr.push({id:uid(),...d});
+    }
+    save().then(render);
+    closeModal();
+  };
+}
+
+function editEntry(type,id){appForm(type,id)}
+function delEntry(coll,id){if(!confirm('Delete this entry?'))return;state[coll]=state[coll].filter(x=>x.id!==id);save().then(render)}
+function closeModal(){modalListState={key:'',search:'',year:'All'};document.getElementById('modal').classList.remove('show')}
+
+function buildBackupEnvelope(){
+  return {
+    app:'Punch EV Tracker',
+    version:1,
+    schemaVersion:SCHEMA_VERSION,
+    exportedAt:new Date().toISOString(),
+    checksum:computeChecksum(state),
+    data:state
+  };
+}
+
+const LAST_BACKUP_KEY='punchEVTracker_lastBackupAt';
+
+function getLastBackupLabel(){
+  try{
+    const raw=localStorage.getItem(LAST_BACKUP_KEY);
+    if(!raw) return 'Not yet exported';
+    const d=new Date(raw);
+    return Number.isNaN(d.getTime()) ? raw : d.toLocaleString('en-IN');
+  }catch(_){
+    return 'Unavailable';
+  }
+}
+
+function backup(){
+  let blob=new Blob([JSON.stringify(buildBackupEnvelope(),null,2)],{type:'application/json'});
+  let filename='Punch_EV_Backup_'+today()+'.json';
+  let a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  try{localStorage.setItem(LAST_BACKUP_KEY,new Date().toISOString());}catch(_){}
+  if(typeof render==='function') render();
+}
+
+function copyJsonBackup(){
+  let txt=JSON.stringify(buildBackupEnvelope(),null,2);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>alert('JSON backup copied to clipboard.')).catch(()=>alert('Clipboard unavailable on this browser; use Export JSON backup.'));
+  }else{
+    alert('Clipboard unavailable on this browser; use Export JSON backup.');
+  }
+}
+
+function csvCell(v){
+  let s=String(v??'');
+  if(/[",\n\r]/.test(s)) return '"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+
+function exportCsv(kind){
+  let rows=[], headers=[];
+  if(kind==='odo'){
+    headers=['date','km','soc','range','soh','note'];
+    rows=sorted(state.odo,'date').map(x=>[x.date,x.km,x.soc??'',x.range??'',x.soh??'',x.note||'']);
+  }else if(kind==='charges'){
+    headers=['date','kind','operator','place','start_soc','end_soc','kwh','tariff','gst','other','cost','note'];
+    rows=sorted(state.charges,'date').map(x=>[x.date,x.kind,x.operator||'',x.place||'',x.start??'',x.end??'',x.kwh??0,x.tariff??0,x.gst??0,x.other??0,x.cost??0,x.note||'']);
+  }else if(kind==='expenses'){
+    headers=['date','event','amount','type','mode','note'];
+    rows=sorted(state.expenses,'date').map(x=>[x.date,x.event,x.amount??0,x.type||'',x.mode||'',x.note||'']);
+  }else if(kind==='tolls'){
+    headers=['date','plaza','amount','passId','paid','note'];
+    rows=sorted(state.tolls,'date').map(x=>[x.date,x.plaza||'',x.amount??0,x.passId||'',x.paid??0,x.note||'']);
+  }else{
+    return alert('Unknown CSV export type.');
+  }
+  let csv=[headers.map(csvCell).join(','),...rows.map(r=>r.map(csvCell).join(','))].join('\r\n');
+  let blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  let a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`Punch_EV_${kind}_${today()}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+let pendingImportCandidate=null;
+
+function itemSignature(coll,item){
+  if(coll==='odo') return `odo|${item.date||''}|${num(item.km)}`;
+  if(coll==='charges') return `chg|${item.date||''}|${item.kind||''}|${num(item.kwh)}|${num(item.cost)}`;
+  if(coll==='expenses') return `exp|${item.date||''}|${(item.event||'').trim()}|${num(item.amount)}`;
+  if(coll==='tolls') return `toll|${item.date||''}|${(item.plaza||'').trim()}|${num(item.amount)}`;
+  return `${coll}|${JSON.stringify(item)}`;
+}
+
+function mergeCollection(targetArr,incomingArr,coll){
+  let out=[...(targetArr||[])];
+  let byId=new Map(out.map((it,idx)=>[it.id,idx]));
+  let sigs=new Set(out.map(it=>itemSignature(coll,it)));
+  let added=0, updated=0, skipped=0;
+
+  (incomingArr||[]).forEach(inc=>{
+    if(!inc||typeof inc!=='object') return;
+    if(inc.id && byId.has(inc.id)){
+      let idx=byId.get(inc.id);
+      out[idx]={...out[idx],...inc};
+      updated++;
+      return;
+    }
+    let sig=itemSignature(coll,inc);
+    if(sigs.has(sig)){
+      skipped++;
+      return;
+    }
+    out.push({...inc,id:inc.id||uid()});
+    sigs.add(sig);
+    added++;
+  });
+
+  return {out,added,updated,skipped};
+}
+
+function openImportPreviewModal(rawParsed,normalized){
+  pendingImportCandidate={rawParsed,normalized};
+  let expDate=rawParsed.exportedAt?new Date(rawParsed.exportedAt).toLocaleString('en-IN'):'Unknown';
+  let sumValid=!rawParsed.checksum || computeChecksum(rawParsed.data||rawParsed)===rawParsed.checksum;
+  let counts=COLLECTIONS.map(k=>`${k}: <b>${(normalized[k]||[]).length}</b>`).join(' · ');
+
+  document.getElementById('modalTitle').textContent='Preview Backup Import';
+  document.getElementById('modalBody').innerHTML=`
+    <div class="preview-box">
+      <div><b>Vehicle:</b> ${esc(normalized.settings?.vehicle||'—')} (${esc(normalized.settings?.registration||'—')})</div>
+      <div><b>Exported:</b> ${esc(expDate)} · <b>Schema v${esc(normalized.schemaVersion||1)}</b></div>
+      <div><b>Integrity check:</b> <span class="${sumValid?'green':'amber'}">${sumValid?'Checksum verified':'No checksum / modified'}</span></div>
+      <div style="margin-top:6px;font-size:11.5px;color:var(--muted)">${counts}</div>
+    </div>
+    <form id="importModeForm">
+      <div class="mode-radio-group">
+        <label class="mode-option">
+          <input type="radio" name="importMode" value="merge" checked>
+          <div><strong>Smart Merge (Recommended)</strong><small>Adds new records by ID/signature and updates matching IDs without wiping existing entries.</small></div>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="importMode" value="replace">
+          <div><strong>Replace All Data</strong><small>Overwrites current data with this backup (an automatic recovery snapshot is saved first).</small></div>
+        </label>
+      </div>
+      <div class="actions" style="margin-top:16px">
+        <button class="btn" type="submit">Apply import</button>
+        <button class="btn secondary" type="button" onclick="closeModal()">Cancel</button>
+      </div>
+    </form>
+  `;
+  document.getElementById('modal').classList.add('show');
+
+  document.getElementById('importModeForm').onsubmit=async ev=>{
+    ev.preventDefault();
+    if(!pendingImportCandidate) return;
+    let mode=new FormData(ev.target).get('importMode')||'merge';
+    await recordSnapshot('Before import ('+mode+')');
+
+    let inc=pendingImportCandidate.normalized;
+    if(mode==='replace'){
+      state=normalizeState(inc);
+      await save('Imported (Replace)');
+      pendingImportCandidate=null;
+      closeModal();
+      render();
+      alert('Backup replaced current data successfully.');
+    }else{
+      let summaryLines=[];
+      COLLECTIONS.forEach(coll=>{
+        let res=mergeCollection(state[coll],inc[coll],coll);
+        state[coll]=res.out;
+        if(res.added||res.updated||res.skipped){
+          summaryLines.push(`${coll}: +${res.added} new, ${res.updated} updated, ${res.skipped} skipped`);
+        }
+      });
+      state.monthlyPetrolPrices={...(inc.monthlyPetrolPrices||{}),...(state.monthlyPetrolPrices||{})};
+      await save('Imported (Smart Merge)');
+      pendingImportCandidate=null;
+      closeModal();
+      render();
+      alert('Smart merge completed.\n'+(summaryLines.join('\n')||'No collection changes.'));
+    }
+  };
+}
+
+function restore(file){
+  let r=new FileReader();
+  r.onload=()=>{
+    try{
+      let x=JSON.parse(r.result),d=x.data||x;
+      if(!d||typeof d!=='object'||!d.settings||!Array.isArray(d.odo)||!Array.isArray(d.charges)){
+        throw Error('This does not look like a valid Punch EV Tracker backup.');
+      }
+      let norm=normalizeState(x);
+      openImportPreviewModal(x,norm);
+    }catch(e){alert('Could not read backup: '+e.message)}
+  };
+  r.readAsText(file);
+}
+
+async function resetData(){
+  if(!confirm('Permanently replace all app records with the original workbook starter data? A recovery snapshot will be saved first.'))return;
+  await recordSnapshot('Before reset');
+  state=normalizeState(defaults);
+  await save('Reset to defaults');
+  render();
+}
+
+document.getElementById('view').addEventListener('click',e=>{
+  let tipEl=e.target.closest('[data-tip-key]');
+  if(tipEl){
+    selectChartTip(tipEl.dataset.tipKey,tipEl.dataset.tipText);
+  }
+});
+
+document.getElementById('themeToggle').onclick=toggleTheme;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+document.getElementById('quickAdd').onclick=()=>{
+  if(tab==='cockpit'||tab==='drive') return appForm('odo');
+  if(tab==='energy') return appForm(energySub==='fastag'?'toll':'charge');
+  if(tab==='garage'){
+    if(garageSub==='vehicle') return appForm('vehicleMaster');
+    if(garageSub==='care') return appForm('service');
+    if(garageSub==='diary') return appForm('diary');
+    return appForm('expense');
+  }
+  appForm('odo');
+};
+document.getElementById('closeModal').onclick=closeModal;
+document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+document.getElementById('restoreFile').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value=''};
+
+window.setSubTab=setSubTab;
+window.toggleTheme=toggleTheme;
+window.setDashYear=setDashYear;
+window.setDashMonth=setDashMonth;
+window.viewMoreList=viewMoreList;
+window.collapseList=collapseList;
+window.openFullListModal=openFullListModal;
+window.updateFullListModalFilter=updateFullListModalFilter;
+window.setDonutMetric=setDonutMetric;
+window.selectChartTip=selectChartTip;
+window.setMonthPetrolPrice=setMonthPetrolPrice;
+window.togglePastPetrolMonths=togglePastPetrolMonths;
+window.setPetrolFilterYear=setPetrolFilterYear;
+window.addOrFocusPetrolMonth=addOrFocusPetrolMonth;
+window.setGraphHorizon=setGraphHorizon;
+window.setSavingsListMode=setSavingsListMode;
+window.appForm=appForm;
+window.editEntry=editEntry;
+window.delEntry=delEntry;
+window.closeModal=closeModal;
+window.backup=backup;
+window.resetData=resetData;
+window.copyMonthlySummary=copyMonthlySummary;
+window.copyJsonBackup=copyJsonBackup;
+window.exportCsv=exportCsv;
+window.restoreSnapshot=restoreSnapshot;
+
+
+let activeSpyIndex = 0;
+
+function shortSectionLabel(raw) {
+  let clean = String(raw || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').trim();
+  const map = {
+    'Distance & savings trend': 'Distance & Savings',
+    'Year-over-year (YoY) comparison': 'YoY Comparison',
+    'Charging type split': 'Charging Mix',
+    'Environmental benefits': 'Environment',
+    'Charging spend by type': 'Spend by Type',
+    'Monthly net savings': 'Monthly Savings',
+    'Yearly net savings': 'Yearly Savings',
+    'ROI against Petrol Punch & EV purchase price': 'ROI Payback',
+    'Shareable monthly summary': 'Share Summary',
+    'Recent activity': 'Recent Activity',
+    'Battery performance snapshot': 'Battery Snapshot',
+    'Efficiency trend': 'Efficiency',
+    'Battery observation history': 'Battery Log',
+    'Odometer history': 'Odometer Log',
+    'Energy and cost by charging source': 'By Source',
+    'Charging trend': 'Charging Trend',
+    'Charging history': 'Charging Log',
+    'Annual pass tracker & ROI': 'Annual Pass',
+    'Year-wise toll expense summary': 'Yearly Tolls',
+    'Monthly toll expense': 'Monthly Tolls',
+    'Transaction history': 'Transactions',
+    'Vehicle details & master data': 'Vehicle Details',
+    'Monthly petrol prices & savings': 'Petrol Rates',
+    'Ownership cost snapshot': 'Ownership Cost',
+    'Petrol vs EV: running-cost comparison': 'Petrol vs EV',
+    'Expense breakdown': 'By Category',
+    'All expense entries': 'Expense Log',
+    'Service & maintenance': 'Service',
+    'Insurance & renewals': 'Insurance',
+    'Vehicle & battery warranties': 'Warranties',
+    'Component warranty tracker': 'Components',
+    'Milestones & notes': 'Milestones',
+    'Appearance & cockpit theme': 'Theme',
+    'Vehicle & calculation settings': 'Vehicle & Rates',
+    'Storage health & recovery snapshots': 'Snapshots',
+    'Backup, export & smart import': 'Backup & Import'
+  };
+  return map[clean] || (clean.length > 22 ? clean.slice(0, 20) + '…' : clean);
+}
+
+function jumpToPanel(idx) {
+  let panels = document.querySelectorAll('#view section.panel');
+  let target = panels[idx];
+  if (!target) return;
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setActiveSpyPill(idx);
+}
+
+function scrollToTopSmooth() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setActiveSpyPill(idx) {
+  activeSpyIndex = idx;
+  let bar = document.getElementById('sectionSpyInner');
+  if (!bar) return;
+  let pills = bar.querySelectorAll('.spy-pill[data-spy-idx]');
+  pills.forEach(p => {
+    let isAct = Number(p.dataset.spyIdx) === idx;
+    p.classList.toggle('active', isAct);
+    if (isAct) {
+      p.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+  });
+}
+
+function updateSectionSpyOnScroll() {
+  let bar = document.getElementById('sectionSpyBar');
+  let header = document.querySelector('header.top');
+  let panels = [...document.querySelectorAll('#view section.panel')];
+  if (!bar || !header) return;
+
+  if (panels.length < 2) {
+    bar.classList.remove('visible');
+    return;
+  }
+
+  let headerBottom = header.getBoundingClientRect().bottom;
+  if (headerBottom < 12) {
+    bar.classList.add('visible');
+  } else {
+    bar.classList.remove('visible');
+  }
+
+  let focusY = 96;
+  let bestIdx = 0;
+  for (let i = 0; i < panels.length; i++) {
+    let rect = panels[i].getBoundingClientRect();
+    if (rect.top <= focusY) {
+      bestIdx = i;
+    } else {
+      break;
+    }
+  }
+  if (bestIdx !== activeSpyIndex) {
+    setActiveSpyPill(bestIdx);
+  }
+}
+
+function setupSectionSpy() {
+  let bar = document.getElementById('sectionSpyBar');
+  let inner = document.getElementById('sectionSpyInner');
+  let panels = [...document.querySelectorAll('#view section.panel')];
+  if (!bar || !inner) return;
+
+  if (panels.length < 2) {
+    inner.innerHTML = '';
+    bar.classList.remove('visible');
+    return;
+  }
+
+  let pillsHtml = `<button class="spy-pill top-btn" type="button" title="Back to top" onclick="scrollToTopSmooth()">↑ Top</button>` +
+    panels.map((sec, idx) => {
+      let h2 = sec.querySelector('.sectionhead h2');
+      let label = shortSectionLabel(h2 ? h2.textContent : `Section ${idx + 1}`);
+      return `<button class="spy-pill ${idx === activeSpyIndex ? 'active' : ''}" type="button" data-spy-idx="${idx}" onclick="jumpToPanel(${idx})">${esc(label)}</button>`;
+    }).join('');
+
+  inner.innerHTML = pillsHtml;
+  updateSectionSpyOnScroll();
+}
+
+window.addEventListener('scroll', updateSectionSpyOnScroll, { passive: true });
+window.togglePanelCollapse = togglePanelCollapse;
+window.jumpToPanel = jumpToPanel;
+window.scrollToTopSmooth = scrollToTopSmooth;
+
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  });
+}
+
+load();
+})();
+</script>
+</body>
+</html>
