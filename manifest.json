@@ -1,0 +1,19 @@
+{
+  "name": "Voltiq",
+  "short_name": "Voltiq",
+  "description": "Track Tata Punch EV charging sessions, battery usage, range, and running costs.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "icon_ev.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
