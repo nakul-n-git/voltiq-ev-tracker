@@ -1847,6 +1847,11 @@ const defaults={
     solarTariff:3,
     officeTariff:0,
     publicGST:18,
+    homeEfficiency:90,
+    solarEfficiency:90,
+    officeEfficiency:90,
+    publicAcEfficiency:88,
+    publicDcEfficiency:92,
     deliveryDate:'2026-10-08',
     baselineEfficiency:8.875,
     gridCo2Factor:0.716,
@@ -2948,7 +2953,7 @@ function chargingPanel(){
   <div class="grid">${stat('TOTAL ENERGY',dec(t.energy)+' kWh','All logged sessions','blue')}${stat('TOTAL SPEND',money(t.chargeCost),'Including taxes/fees')}${stat('SESSIONS',state.charges.length,'Charging events')}${stat('BLENDED COST / UNIT',t.energy?money(t.chargeCost/t.energy)+'/kWh':'—','Total spend ÷ units')}${stat('ZERO-COST ENERGY',dec(freeKwh)+' kWh',zeroSessions+' sessions at ₹0','green')}${stat('PAID-ENERGY SESSIONS',dec(paidKwh)+' kWh','Energy with cost entered')}${stat('RECORDED EFFICIENCY',t.energy?dec(t.distance/t.energy)+' km/kWh':'—','Lifetime distance ÷ energy')}${stat('COST PER KM',t.distance?money(t.chargeCost/t.distance)+'/km':'—','Charging spend ÷ distance')}</div>
   ${panel('Energy and cost by charging source',breakdown)}
   ${panel('Charging trend',monthlyChart,graphHorizonButtons('chgBar'))}
-  ${panel('Charging history',renderListItems('chargeHistory',sorted(state.charges),x=>`<div class="item"><div><strong>${esc(x.kind)} · ${dec(x.kwh)} kWh</strong><small>${x.date} · ${esc(x.operator||'')} ${x.place?'· '+esc(x.place):''}<br>${x.start??'—'}% → ${x.end??'—'}% · ${x.tariff!==''&&x.tariff!==undefined?money(x.tariff)+'/kWh':'Tariff not entered'}</small><span class="tag ${['Home Solar','Office Solar'].includes(x.kind)?'green':''}">${esc(x.kind)}</span></div><div><div class="amount">${money(x.cost)}</div><div class="actions" style="margin-top:8px"><button class="btn secondary small" onclick="editEntry('charge','${x.id}')">Edit</button><button class="btn danger small" onclick="delEntry('charges','${x.id}')">×</button></div></div></div>`,'No charging sessions yet.','Charging history','date'))}
+  ${panel('Charging history',renderListItems('chargeHistory',sorted(state.charges),x=>`<div class="item"><div><strong>${esc(x.kind)} · ${dec(x.kwh)} kWh</strong><small>${x.date} · ${esc(x.operator||'')} ${x.place?'· '+esc(x.place):''}<br>${x.start??'—'}% → ${x.end??'—'}%${x.efficiencyPct!==undefined&&x.efficiencyPct!==''?' · '+dec(x.efficiencyPct)+'% eff':''} · ${x.tariff!==''&&x.tariff!==undefined?money(x.tariff)+'/kWh':'Tariff not entered'}</small><span class="tag ${['Home Solar','Office Solar'].includes(x.kind)?'green':''}">${esc(x.kind)}</span></div><div><div class="amount">${money(x.cost)}</div><div class="actions" style="margin-top:8px"><button class="btn secondary small" onclick="editEntry('charge','${x.id}')">Edit</button><button class="btn danger small" onclick="delEntry('charges','${x.id}')">×</button></div></div></div>`,'No charging sessions yet.','Charging history','date'))}
   <details class="info-note"><summary>ⓘ How charging metrics are calculated</summary>Home Solar and Office Solar are separated from paid grid/public charging. Zero-cost energy is shown separately. If you want to value solar energy, set a Solar opportunity tariff in Garage → Settings.</details>`;
 }
 
@@ -3141,7 +3146,7 @@ function systemSubView(){
   let isDark=state.settings.uiTheme==='dark';
   return `<div class="sectionhead"><div><h2>Settings &amp; data</h2><div class="muted" style="font-size:12px">Vehicle profile, tariffs, theme &amp; backups</div></div></div>
   ${panel('Appearance &amp; cockpit theme',`<div class="tableline"><span>Current interface theme</span><b>${isDark?'Obsidian Dark':'Volt Light'}</b></div><div class="actions" style="margin-top:12px"><button class="btn secondary" type="button" onclick="toggleTheme()">${isDark?'☀️ Switch to Volt Light':'🌙 Switch to Obsidian Dark'}</button></div>`)}
-  ${panel('Vehicle &amp; calculation settings',`<div class="settingrow"><b>${esc(state.settings.vehicle)}</b><div class="muted" style="font-size:12.5px">${esc(state.settings.registration)} · ${dec(state.settings.battery)} kWh battery</div></div><div class="tableline"><span>Purchase price</span><b>${money(state.settings.purchasePrice)}</b></div><div class="tableline"><span>EV vs Petrol Punch price diff</span><b>${money(state.settings.petrolPriceDiff??200000)}</b></div><div class="tableline"><span>Petrol comparison</span><b>${dec(state.settings.petrolMileage)} km/L · Default ${money(state.settings.petrolPrice)}/L</b></div><div class="tableline"><span>Home tariff</span><b>${money(state.settings.homeTariff)}/kWh</b></div><div class="tableline"><span>Reminder lead threshold</span><b>${dec(state.settings.reminderDays??30)} days or ${dec(state.settings.reminderKm??500)} km</b></div><div class="actions" style="margin-top:14px"><button class="btn" onclick="appForm('settings')">Edit vehicle &amp; assumptions</button></div>`)}
+  ${panel('Vehicle &amp; calculation settings',`<div class="settingrow"><b>${esc(state.settings.vehicle)}</b><div class="muted" style="font-size:12.5px">${esc(state.settings.registration)} · ${dec(state.settings.battery)} kWh battery</div></div><div class="tableline"><span>Purchase price</span><b>${money(state.settings.purchasePrice)}</b></div><div class="tableline"><span>EV vs Petrol Punch price diff</span><b>${money(state.settings.petrolPriceDiff??200000)}</b></div><div class="tableline"><span>Petrol comparison</span><b>${dec(state.settings.petrolMileage)} km/L · Default ${money(state.settings.petrolPrice)}/L</b></div><div class="tableline"><span>Home tariff</span><b>${money(state.settings.homeTariff)}/kWh</b></div><div class="tableline"><span>Charging efficiency (loss factor)</span><b>Home ${dec(state.settings.homeEfficiency??90)}% · AC ${dec(state.settings.publicAcEfficiency??88)}% · DC ${dec(state.settings.publicDcEfficiency??92)}%</b></div><div class="tableline"><span>Reminder lead threshold</span><b>${dec(state.settings.reminderDays??30)} days or ${dec(state.settings.reminderKm??500)} km</b></div><div class="actions" style="margin-top:14px"><button class="btn" onclick="appForm('settings')">Edit vehicle &amp; assumptions</button></div>`)}
   ${panel('Storage health &amp; recovery snapshots',`
     <div class="tableline"><span>Storage engine</span><b>${esc(storageStatus.backend)}</b></div>
     <div class="tableline"><span>Browser quota</span><b>${esc(storageStatus.quotaText||'Unavailable')}</b></div>
@@ -3179,18 +3184,29 @@ function field(label,name,value='',type='text',opts='',full=false,extra=''){
   }</div>`;
 }
 
+function getDefaultEfficiencyForKind(kind){
+  let s=state.settings||{};
+  if(kind==='Home') return Math.min(100,Math.max(1,num(s.homeEfficiency??90)||100));
+  if(kind==='Home Solar') return Math.min(100,Math.max(1,num(s.solarEfficiency??90)||100));
+  if(kind==='Office Solar') return Math.min(100,Math.max(1,num(s.officeEfficiency??90)||100));
+  if(kind==='Public AC') return Math.min(100,Math.max(1,num(s.publicAcEfficiency??88)||100));
+  if(kind==='Public DC') return Math.min(100,Math.max(1,num(s.publicDcEfficiency??92)||100));
+  return 100;
+}
+
 function getPresetForKind(kind){
   let s=state.settings||{};
+  let eff=getDefaultEfficiencyForKind(kind);
   if(kind==='Home'){
     let hTariff=(s.homeTariff!==undefined && s.homeTariff!=='')?num(s.homeTariff):8;
-    return {tariff:hTariff,gst:0,other:0,operator:'Home',place:'Home'};
+    return {tariff:hTariff,gst:0,other:0,operator:'Home',place:'Home',efficiencyPct:eff};
   }
   if(kind==='Home Solar'){
     let sTariff=(s.solarTariff!==undefined && s.solarTariff!=='' && num(s.solarTariff)!==0)?num(s.solarTariff):3;
-    return {tariff:sTariff,gst:0,other:0,operator:'Home',place:'Home'};
+    return {tariff:sTariff,gst:0,other:0,operator:'Home',place:'Home',efficiencyPct:eff};
   }
   if(kind==='Office Solar'){
-    return {tariff:num(s.officeTariff??0),gst:0,other:0,operator:'Office',place:'Office'};
+    return {tariff:num(s.officeTariff??0),gst:0,other:0,operator:'Office',place:'Office',efficiencyPct:eff};
   }
   if(kind==='Public AC'||kind==='Public DC'){
     return {
@@ -3198,26 +3214,30 @@ function getPresetForKind(kind){
       gst:num(s.publicGST??18),
       other:0,
       operator:s.lastPublicOperator||s.lastOperator||'',
-      place:s.lastPublicPlace||s.lastPlace||''
+      place:s.lastPublicPlace||s.lastPlace||'',
+      efficiencyPct:eff
     };
   }
-  return {tariff:0,gst:0,other:0,operator:'',place:''};
+  return {tariff:0,gst:0,other:0,operator:'',place:'',efficiencyPct:100};
 }
 
-function calcEnergyFromSoc(startVal,endVal){
+function calcEnergyFromSoc(startVal,endVal,efficiencyPct=100){
   if(startVal===''||endVal===''||startVal===null||endVal===null) return null;
   let s=Number(startVal), e=Number(endVal);
   if(!Number.isFinite(s)||!Number.isFinite(e)) return null;
   let delta=e-s;
   if(delta<=0) return 0;
   let bat=num(state.settings.battery)||40;
-  return Number(((delta/100)*bat).toFixed(2));
+  let rawKwh=(delta/100)*bat;
+  let eta=Math.min(100,Math.max(1,num(efficiencyPct)||100))/100;
+  return Number((rawKwh/eta).toFixed(2));
 }
 
 function bindChargeLivePreview(formEl, isEdit=false){
   const kwhInp=formEl.querySelector('input[name="kwh"]');
   const startInp=formEl.querySelector('input[name="start"]');
   const endInp=formEl.querySelector('input[name="end"]');
+  const effInp=formEl.querySelector('input[name="efficiencyPct"]');
   const kindSel=formEl.querySelector('select[name="kind"]');
   const opInp=formEl.querySelector('input[name="operator"]');
   const plInp=formEl.querySelector('input[name="place"]');
@@ -3228,11 +3248,14 @@ function bindChargeLivePreview(formEl, isEdit=false){
   let kwhManuallyEdited=Boolean(isEdit && kwhInp && kwhInp.value!=='');
   let opManuallyEdited=Boolean(isEdit);
   let plManuallyEdited=Boolean(isEdit);
+  let effManuallyEdited=Boolean(isEdit);
+
+  const getEffVal=()=>effInp && effInp.value!=='' ? Math.min(100,Math.max(1,num(effInp.value)||100)) : getDefaultEfficiencyForKind(kindSel?kindSel.value:'Home');
 
   const syncKwhFromSoc=(force=false)=>{
     if(!kwhInp||!startInp||!endInp) return;
     if(kwhManuallyEdited && !force) return;
-    let calc=calcEnergyFromSoc(startInp.value,endInp.value);
+    let calc=calcEnergyFromSoc(startInp.value,endInp.value,getEffVal());
     if(calc!==null && calc>0){
       kwhInp.value=calc;
     }else if(!kwhManuallyEdited && endInp.value===''){
@@ -3242,18 +3265,21 @@ function bindChargeLivePreview(formEl, isEdit=false){
 
   let update=()=>{
     let d=Object.fromEntries(new FormData(formEl).entries());
+    let effVal=getEffVal();
     let delta=(d.start!==''&&d.end!=='')?(num(d.end)-num(d.start)):0;
+    let packKwh=calcEnergyFromSoc(d.start,d.end,100);
+    let calcFromSoc=calcEnergyFromSoc(d.start,d.end,effVal);
     let estKwh=num(d.kwh);
-    let calcFromSoc=calcEnergyFromSoc(d.start,d.end);
+    let lossKwh=(packKwh!==null && estKwh>packKwh)?(estKwh-packKwh):0;
     let isAutoKwh=!kwhManuallyEdited && calcFromSoc!==null && calcFromSoc>0 && Math.abs(estKwh-calcFromSoc)<0.01;
     let base=estKwh*num(d.tariff);
     let gst=(d.kind==='Public AC'||d.kind==='Public DC')?(base*num(d.gst)/100):0;
     let total=base+gst+num(d.other);
     let box=formEl.querySelector('#chargeCalc');
     if(box){
-      let socInfo=delta>0?` (${dec(delta)}% SOC → ${dec(calcFromSoc)} kWh)`:'';
-      let modeTag=kwhManuallyEdited?' <i>(custom kWh)</i>':(isAutoKwh?' <i>(auto from SOC)</i>':'');
-      box.innerHTML=`<strong>Live Cost Preview</strong><br>Energy: <b>${dec(estKwh)} kWh</b>${modeTag}${socInfo}<br>Base: <b>${money(base)}</b> · GST: <b>${money(gst)}</b> · Other: <b>${money(num(d.other))}</b><br>Estimated Session Total: <b class="blue" style="font-size:13.5px">${money(total)}</b>`;
+      let socInfo=delta>0?` (Pack Δ: ${dec(packKwh)} kWh @ ${dec(effVal)}% eff → +${dec(lossKwh)} kWh loss)`:'';
+      let modeTag=kwhManuallyEdited?' <i>(custom kWh)</i>':(isAutoKwh?' <i>(auto from SOC + loss)</i>':'');
+      box.innerHTML=`<strong>Live Cost Preview</strong><br>Billed / Delivered: <b>${dec(estKwh)} kWh</b>${modeTag}${socInfo}<br>Base: <b>${money(base)}</b> · GST: <b>${money(gst)}</b> · Other: <b>${money(num(d.other))}</b><br>Estimated Session Total: <b class="blue" style="font-size:13.5px">${money(total)}</b>`;
     }
   };
 
@@ -3266,6 +3292,17 @@ function bindChargeLivePreview(formEl, isEdit=false){
   }
   if(opInp) opInp.addEventListener('input',()=>{opManuallyEdited=true;});
   if(plInp) plInp.addEventListener('input',()=>{plManuallyEdited=true;});
+  if(effInp){
+    effInp.addEventListener('input',()=>{
+      effManuallyEdited=effInp.value!=='';
+      if(!kwhManuallyEdited) syncKwhFromSoc(false);
+      update();
+    });
+    effInp.addEventListener('change',()=>{
+      if(!kwhManuallyEdited) syncKwhFromSoc(false);
+      update();
+    });
+  }
 
   [startInp,endInp].forEach(el=>{
     if(!el) return;
@@ -3279,6 +3316,9 @@ function bindChargeLivePreview(formEl, isEdit=false){
       if(tInp) tInp.value=p.tariff;
       if(gInp) gInp.value=p.gst;
       if(oInp) oInp.value=p.other;
+      if(effInp && !effManuallyEdited){
+        effInp.value=p.efficiencyPct;
+      }
       if(opInp && (!opManuallyEdited || ['Home','Home Solar','Office Solar'].includes(kindSel.value))){
         opInp.value=p.operator;
         if(['Home','Home Solar','Office Solar'].includes(kindSel.value)) opManuallyEdited=false;
@@ -3287,12 +3327,13 @@ function bindChargeLivePreview(formEl, isEdit=false){
         plInp.value=p.place;
         if(['Home','Home Solar','Office Solar'].includes(kindSel.value)) plManuallyEdited=false;
       }
+      if(!kwhManuallyEdited) syncKwhFromSoc(false);
       update();
     });
   }
 
   formEl.querySelectorAll('input,select').forEach(el=>{
-    if(el===kwhInp||el===startInp||el===endInp||el===kindSel) return;
+    if(el===kwhInp||el===startInp||el===endInp||el===kindSel||el===effInp) return;
     el.addEventListener('input',update);
     el.addEventListener('change',update);
   });
@@ -3332,14 +3373,16 @@ function formHTML(type,x={}){
     let plVal=x.place!==undefined?x.place:preset.place;
     let latestOdo=!x.id && state.odo.length ? sorted(state.odo,'date')[0] : null;
     let startVal=x.start!==undefined?x.start:(latestOdo && latestOdo.soc!==''?latestOdo.soc:'');
-    let initKwh=x.kwh!==undefined?x.kwh:(calcEnergyFromSoc(startVal,x.end)??'');
+    let effVal=x.efficiencyPct!==undefined&&x.efficiencyPct!==''?num(x.efficiencyPct):preset.efficiencyPct;
+    let initKwh=x.kwh!==undefined?x.kwh:(calcEnergyFromSoc(startVal,x.end,effVal)??'');
     f=field('Date','date',x.date||today(),'date')+
       field('Charging type','kind',kindVal,'select','Home|Home Solar|Office Solar|Public AC|Public DC')+
       field('Charger operator','operator',opVal)+
       field('Location','place',plVal)+
       field('Start battery (%)','start',startVal,'number','',false,'step="any" min="0" max="100"')+
       field('End battery (%)','end',x.end??'','number','',false,'step="any" min="0" max="100"')+
-      field('Energy added (kWh · auto from %, editable)','kwh',initKwh,'number','',false,'step="any" min="0"')+
+      field('Charging efficiency (%)','efficiencyPct',effVal,'number','',false,'step="any" min="1" max="100"')+
+      field('Energy billed (kWh · auto from % + eff, editable)','kwh',initKwh,'number','',false,'step="any" min="0"')+
       field('Tariff (₹/kWh)','tariff',x.tariff!==undefined?x.tariff:preset.tariff,'number','',false,'step="any" min="0"')+
       field('GST (%)','gst',x.gst!==undefined?x.gst:preset.gst,'number','',false,'step="any" min="0"')+
       field('Other charges (₹)','other',x.other!==undefined?x.other:preset.other,'number','',false,'step="any" min="0"')+
@@ -3421,6 +3464,11 @@ function formHTML(type,x={}){
       field('Solar opportunity tariff (₹/kWh)','solarTariff',s.solarTariff,'number','',false,'step="any"')+
       field('Office charging tariff (₹/kWh)','officeTariff',s.officeTariff,'number','',false,'step="any"')+
       field('Public charger GST (%)','publicGST',s.publicGST,'number','',false,'step="any"')+
+      field('Home charging efficiency (%)','homeEfficiency',s.homeEfficiency??90,'number','',false,'step="any" min="1" max="100"')+
+      field('Home Solar efficiency (%)','solarEfficiency',s.solarEfficiency??90,'number','',false,'step="any" min="1" max="100"')+
+      field('Office Solar efficiency (%)','officeEfficiency',s.officeEfficiency??90,'number','',false,'step="any" min="1" max="100"')+
+      field('Public AC efficiency (%)','publicAcEfficiency',s.publicAcEfficiency??88,'number','',false,'step="any" min="1" max="100"')+
+      field('Public DC efficiency (%)','publicDcEfficiency',s.publicDcEfficiency??92,'number','',false,'step="any" min="1" max="100"')+
       field('Grid CO₂ factor (kg/kWh)','gridCo2Factor',s.gridCo2Factor??0.716,'number','',false,'step="any"')+
       field('Delivery date','deliveryDate',s.deliveryDate,'date')+
       field('Reference efficiency (km/kWh)','baselineEfficiency',s.baselineEfficiency,'number','',false,'step="any"')+
@@ -3544,12 +3592,18 @@ function validateEntryForm(type, d, formEl){
       }
     }
 
+    if(String(d.efficiencyPct??'').trim()!==''){
+      if(!isNumStr(d.efficiencyPct) || num(d.efficiencyPct)<1 || num(d.efficiencyPct)>100){
+        addErr('efficiencyPct','Charging efficiency (%)','Charging efficiency must be between 1% and 100%.');
+      }
+    }
     let batCap=Math.max(1, num(state.settings?.battery || 40));
+    let maxBilled=batCap * 1.35;
     if(String(d.kwh??'').trim()!==''){
       if(!isNumStr(d.kwh) || num(d.kwh)<0){
-        addErr('kwh','Energy added (kWh)','Energy added must be 0 kWh or higher.');
-      }else if(num(d.kwh) > batCap * 1.15){
-        addErr('kwh','Energy added (kWh)','Energy added ('+dec(d.kwh)+' kWh) exceeds pack capacity ('+dec(batCap)+' kWh). Check units or session value.');
+        addErr('kwh','Energy billed (kWh)','Energy billed must be 0 kWh or higher.');
+      }else if(num(d.kwh) > maxBilled){
+        addErr('kwh','Energy billed (kWh)','Energy billed ('+dec(d.kwh)+' kWh) exceeds expected max with losses ('+dec(maxBilled)+' kWh). Check units or session value.');
       }
     }
     if(String(d.tariff??'').trim()!=='' && (!isNumStr(d.tariff) || num(d.tariff)<0 || num(d.tariff)>200)){
@@ -3665,6 +3719,11 @@ function validateEntryForm(type, d, formEl){
     if(!isNumStr(d.solarTariff) || num(d.solarTariff)<0 || num(d.solarTariff)>200) addErr('solarTariff','Solar opportunity tariff (₹/kWh)','Solar tariff must be between ₹0 and ₹200/kWh.');
     if(!isNumStr(d.officeTariff) || num(d.officeTariff)<0 || num(d.officeTariff)>200) addErr('officeTariff','Office charging tariff (₹/kWh)','Office tariff must be between ₹0 and ₹200/kWh.');
     if(!isNumStr(d.publicGST) || num(d.publicGST)<0 || num(d.publicGST)>100) addErr('publicGST','Public charger GST (%)','GST must be between 0% and 100%.');
+    [['homeEfficiency','Home efficiency'],['solarEfficiency','Home Solar efficiency'],['officeEfficiency','Office Solar efficiency'],['publicAcEfficiency','Public AC efficiency'],['publicDcEfficiency','Public DC efficiency']].forEach(([k,lbl])=>{
+      if(String(d[k]??'').trim()!=='' && (!isNumStr(d[k]) || num(d[k])<1 || num(d[k])>100)){
+        addErr(k,lbl+' (%)',lbl+' must be between 1% and 100%.');
+      }
+    });
     if(!isNumStr(d.gridCo2Factor) || num(d.gridCo2Factor)<0 || num(d.gridCo2Factor)>10) addErr('gridCo2Factor','Grid CO₂ factor (kg/kWh)','Grid CO₂ factor must be between 0 and 10 kg/kWh.');
     if(String(d.deliveryDate||'').trim()!=='' && !dateOk(d.deliveryDate)) addErr('deliveryDate','Delivery date','Enter a valid delivery date.');
     if(!isNumStr(d.baselineEfficiency) || num(d.baselineEfficiency)<=0 || num(d.baselineEfficiency)>50) addErr('baselineEfficiency','Reference efficiency (km/kWh)','Reference efficiency must be between 0 and 50 km/kWh.');
@@ -3732,10 +3791,12 @@ function appForm(type,id){
       let arr=state[coll];
       if(type==='charge'){
         let delta=(d.start!==''&&d.end!=='')?(num(d.end)-num(d.start)):0;
-        if((d.kwh===''||d.kwh===undefined)&&delta>0) d.kwh=Number(((delta/100)*num(state.settings.battery)).toFixed(2));
+        let effPct=(d.efficiencyPct!==''&&d.efficiencyPct!==undefined)?Math.min(100,Math.max(1,num(d.efficiencyPct))):getDefaultEfficiencyForKind(d.kind);
+        d.efficiencyPct=effPct;
+        if((d.kwh===''||d.kwh===undefined)&&delta>0) d.kwh=calcEnergyFromSoc(d.start,d.end,effPct);
         let base=num(d.kwh)*num(d.tariff),gst=(d.kind==='Public AC'||d.kind==='Public DC')?base*num(d.gst)/100:0;
         d.cost=Number((base+gst+num(d.other)).toFixed(2));
-        ['start','end','kwh','tariff','gst','other','cost'].forEach(k=>d[k]=num(d[k]));
+        ['start','end','efficiencyPct','kwh','tariff','gst','other','cost'].forEach(k=>d[k]=num(d[k]));
         if(d.kind==='Public AC'||d.kind==='Public DC'){
           if(d.operator) state.settings.lastPublicOperator=d.operator;
           if(d.place) state.settings.lastPublicPlace=d.place;
@@ -3839,8 +3900,8 @@ function exportCsv(kind){
     headers=['date','km','soc','range','soh','note'];
     rows=sorted(state.odo,'date').map(x=>[x.date,x.km,x.soc??'',x.range??'',x.soh??'',x.note||'']);
   }else if(kind==='charges'){
-    headers=['date','kind','operator','place','start_soc','end_soc','kwh','tariff','gst','other','cost','note'];
-    rows=sorted(state.charges,'date').map(x=>[x.date,x.kind,x.operator||'',x.place||'',x.start??'',x.end??'',x.kwh??0,x.tariff??0,x.gst??0,x.other??0,x.cost??0,x.note||'']);
+    headers=['date','kind','operator','place','start_soc','end_soc','efficiency_pct','kwh','tariff','gst','other','cost','note'];
+    rows=sorted(state.charges,'date').map(x=>[x.date,x.kind,x.operator||'',x.place||'',x.start??'',x.end??'',x.efficiencyPct??'',x.kwh??0,x.tariff??0,x.gst??0,x.other??0,x.cost??0,x.note||'']);
   }else if(kind==='expenses'){
     headers=['date','event','amount','type','mode','note'];
     rows=sorted(state.expenses,'date').map(x=>[x.date,x.event,x.amount??0,x.type||'',x.mode||'',x.note||'']);
